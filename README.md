@@ -1,6 +1,16 @@
-# Swing Coach v0.5.20 — Windows-first local prototype
+# Swing Coach v0.5.21 — Windows-first local prototype
 
 An original, coaching-first golf swing analysis application. No cloud account is required to use the app once dependencies and the optional pose model are installed.
+
+## Explore measurement history
+
+Open **Practice archive → Matched practice trend** and select a saved review to set the context. The chart appears with three distinct fingerprinted clips for the same measurement, checkpoint and target. Use the save-date filters to choose a period. Select full archive history to include older reviews.
+
+Points are shown in save order, equally spaced. The green region uses rounded target labels when recognized. Saved grades use the original measurement precision. A gray point is measurement-only. Use the slider to zoom, then select a point or use Inspect swing. Selecting its review opens saved metadata in history. Original video remains on your device.
+
+Choose a window of 3, 5 or 10 observations. The mean includes measured observations. Rolling hit rates require a fully graded window. First hit, longest streak and best window refer to the current selection only. Ties use the earliest occurrence. The practice cue compares two non-overlapping windows when there is enough data. These figures describe saved practice records and cannot establish that a drill caused improvement.
+
+The frontend loads Apache ECharts 6.1.0 from the bundled assets on demand. Charting does not require a CDN. See licenses/ for ECharts, zrender and tslib notices.
 
 ## Save, search and recover your practice history
 
@@ -85,19 +95,20 @@ docker compose up --build
 4. Open http://127.0.0.1:8000 in Edge or Chrome.
 5. Stop with Ctrl+C or `docker compose down`.
 
-This base image supports local video, manual landmarks, drawing, the coaching comparison engine, camera finalization, and session export/import. The image definition now includes a non-root account and a local health check; keep mounted model files readable by the container account. It does not install optional automatic vision dependencies by default. The initial build downloads package dependencies. Docker installation itself is not included.
+The default Docker build installs MediaPipe, PyAV and NumPy and verifies imports during the build. The first build needs internet access. If an older shell or .env file sets INSTALL_POSE=0, remove the override or set it to 1 to install the full requirements. The lightweight build remains available with INSTALL_POSE=0.
 
-### Enable automatic pose tracking in Docker
+### Automatic tracking including the model
 
-On a computer with internet access, open PowerShell at the same directory:
+To install the packages and fetch the official pose model during the Docker build, run this from the extracted swing-coach folder in PowerShell. No host Python installation is required.
 
 ```powershell
-py -3.11 download_model.py
-$env:INSTALL_POSE="1"
-docker compose up --build
+docker compose -f compose.yaml -f compose.pose.yaml up -d --build
+docker compose -f compose.yaml -f compose.pose.yaml exec swing-coach python scripts/check_pose_runtime.py
 ```
 
-Alternatively, download the official MediaPipe Pose Landmarker full .task file using the URL in download_model.py and put it in models/pose_landmarker_full.task. The model directory is mounted read-only in the container. The app reports whether the pose model and packages are present. This optional path requires validation on a real swing clip.
+The second command runs a generated empty-scene clip through the decoder and pose pipeline. The model image places the file under /opt/swing/models to keep it separate from your read-only host models folder. Use the same two compose files on subsequent upgrades and shutdown. Reuse your existing Compose project name to keep its data volume. Export an archive backup before updating. Do not delete the data volume during an upgrade.
+
+If you already have models/pose_landmarker_full.task, keep it in place and use the standard compose.yaml alone. The ZIP excludes model weights. The standard image installs the packages and reads the mounted model. For manual work the model can be absent. Rebuild to update dependencies in an older container.
 
 ## Native local Windows setup (no Docker)
 
@@ -114,7 +125,7 @@ cd ..
 ```
 
 The launcher waits for local health readiness before opening http://127.0.0.1:8000. After setup, launch-windows.bat is the convenience launcher. It checks for an existing matching version, refuses a conflicting port, and writes rotating local logs under LOCALAPPDATA/SwingCoach/logs. Ctrl+C stops the server. Use --no-browser for a headless launch. A different --port creates a separate browser storage origin, but the SQLite archive follows the local data folder. Use the same port/address for legacy browser-only history.
-For optional pose tracking, install requirements-pose.txt into the same virtual environment and run download_model.py. Restart the server. No verified Windows EXE is included yet. A Windows-only build-windows.ps1 packaging experiment produces a PyInstaller onedir executable candidate (optional -WithPose collects optional vision libraries when installed), not a signed installer. Keep the whole windows-dist/SwingCoach directory together. Install FFmpeg/ffprobe on PATH separately; bundled executable model defaults to LOCALAPPDATA/SwingCoach/models/pose_landmarker_full.task or an explicit SWING_POSE_MODEL. Actual packaging and clean-machine acceptance are still pending.
+For pose tracking, run .\.venv\Scripts\python.exe download_model.py once if the model is missing. Run .\.venv\Scripts\python.exe scripts/check_pose_runtime.py to verify. The standard requirements.txt includes the packages. The older requirements-pose.txt command remains compatible. Restart the server. No verified Windows EXE is included yet. A Windows-only build-windows.ps1 packaging experiment produces a PyInstaller onedir executable candidate (optional -WithPose collects optional vision libraries when installed), not a signed installer. Keep the whole windows-dist/SwingCoach directory together. Install FFmpeg/ffprobe on PATH separately; bundled executable model defaults to LOCALAPPDATA/SwingCoach/models/pose_landmarker_full.task or an explicit SWING_POSE_MODEL. Actual packaging and clean-machine acceptance are still pending.
 
 For optional decoded frame indexing on native Windows, install FFmpeg from a trusted distribution, put ffprobe on PATH, and restart the app. Docker configuration includes FFmpeg but has not been built in this environment. Indexing does not require MediaPipe. If FFmpeg is unavailable, ordinary import, playback and approximate stepping remain available.
 

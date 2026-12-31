@@ -1,6 +1,6 @@
 # Swing Coach — Complete Development Roadmap
 
-**Roadmap revision:** 2.11 | **Prepared:** December 30, 2026 | **Current software baseline:** v0.5.20 engineering increment  
+**Roadmap revision:** 2.12 | **Prepared:** December 30, 2026 | **Current software baseline:** v0.5.21 engineering increment  
 **Product owner:** User | **Engineering approach:** Windows-first, local-first, coaching-first  
 **Live status:** [Swing Coach Development Tracker](https://chatgpt.com/space/page_4bd5a55b8f4c8191a12a58e57f4a2374)  
 **Purpose:** The long-term implementation plan, beyond v1.0, for every agreed objective. This is a proposed sequence and acceptance plan, not a statement that future features are complete.
@@ -282,6 +282,25 @@ Ten existing roadmap items advanced in the approved history and search workstrea
 | M06-07 | Updated Windows and Docker data, search, deletion and recovery guide | Clean-machine walkthrough |
 
 291 automated tests passed. A generated frontend focus containing two retests survived reopening, search, deletion, backup restoration and frontend trend evaluation. Windows, Docker, browser interaction, real footage and coaching effectiveness remain open. Grafana and Elasticsearch remain optional future integrations. Keep SQLite as the source of record.
+
+## 3.22 Active execution record — December 31, 2026 (v0.5.21, analytics and pose setup)
+
+M07-04, M07-07 and M05-08 now cover ten analytics features for matching saved reviews.
+
+1. Local on-demand ECharts rendering.
+2. Individual measurements colored by saved grade.
+3. Displayed practice target bands when the format is recognized.
+4. Three-, five- and ten-observation rolling means.
+5. Rolling success rates for fully graded windows.
+6. Range zoom and point selection with a keyboard-accessible selector.
+7. Source review selection from the trend chart.
+8. First hit and current and longest on-target streaks.
+9. Best rolling window and non-overlapping recent versus prior counts.
+10. Follow-up coaching cues based on recent results.
+
+M02-01 and M06-04 now include the pose packages by default. A second Compose file fetches the model during image build. The lightweight package set remains available. A clean Linux Python installation loaded the official model and ran CPU inference on an empty-scene control. This confirms pipeline operation only.
+
+297 automated tests passed. Headless Chromium passed the synthetic application smoke test and desktop and narrow chart checks. Docker and Windows execution, mobile device acceptance and golf accuracy require separate validation.
 
 ## 4. Release roadmap at a glance
 

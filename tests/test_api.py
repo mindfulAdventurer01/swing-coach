@@ -9,7 +9,7 @@ class ApiTests(unittest.TestCase):
     def test_status(self):
         r=self.client.get('/api/status')
         self.assertEqual(r.status_code,200)
-        self.assertEqual(r.json()['version'],'0.5.20')
+        self.assertEqual(r.json()['version'],'0.5.21')
         self.assertIsInstance(r.json()['pose_ready'],bool)
     def test_missing_pose_reports_unavailable(self):
         with patch('backend.main.available',return_value=False):

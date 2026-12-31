@@ -1,6 +1,6 @@
 {
   "name": "swing-coach",
-  "version": "0.5.20",
+  "version": "0.5.21",
   "private": true,
   "type": "module",
   "scripts": {
@@ -9,9 +9,10 @@
     "test": "tsc -p tsconfig.test.json && node --test coaching.test.mjs video.test.mjs annotations.test.mjs analysisProgress.test.mjs poseEvidence.test.mjs clubEvidence.test.mjs clubDetect.test.mjs scenarioReference.test.mjs feedbackTimeline.test.mjs coachingReport.test.mjs practiceFocus.test.mjs cameraRecording.test.mjs archive.test.mjs practiceSets.test.mjs comparison.test.mjs sequenceCoach.test.mjs"
   },
   "dependencies": {
+    "echarts": "6.1.0",
+    "konva": "10.14.0",
     "react": "19.3.1",
     "react-dom": "19.3.1",
-    "konva": "10.14.0",
     "react-konva": "19.3.2"
   },
   "devDependencies": {

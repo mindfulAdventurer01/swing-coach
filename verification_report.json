@@ -18,20 +18,20 @@
       "name": "frontend build",
       "status": "passed",
       "exit_code": 0,
-      "seconds": 11.72
+      "seconds": 18.31
     },
     {
       "name": "frontend tests",
       "status": "passed",
       "exit_code": 0,
-      "seconds": 6.26,
-      "passed_tests": 202
+      "seconds": 9.06,
+      "passed_tests": 208
     },
     {
       "name": "backend tests",
       "status": "passed",
       "exit_code": 0,
-      "seconds": 22.25,
+      "seconds": 21.59,
       "executed_tests": 89,
       "skipped_tests": 0
     },
@@ -39,37 +39,37 @@
       "name": "numeric measurement round trip",
       "status": "passed",
       "exit_code": 0,
-      "seconds": 0.91
+      "seconds": 1.3
     },
     {
       "name": "searchable practice history round trip",
       "status": "passed",
       "exit_code": 0,
-      "seconds": 1.09
+      "seconds": 1.98
     },
     {
       "name": "static delivery",
       "status": "passed",
       "exit_code": 0,
-      "seconds": 0.69
+      "seconds": 0.97
     },
     {
       "name": "synthetic benchmark",
       "status": "passed",
       "exit_code": 0,
-      "seconds": 0.06
+      "seconds": 0.08
     },
     {
       "name": "synthetic club benchmark",
       "status": "passed",
       "exit_code": 0,
-      "seconds": 0.06
+      "seconds": 0.1
     },
     {
       "name": "browser smoke",
-      "status": "blocked",
-      "exit_code": 2,
-      "seconds": 0.85
+      "status": "passed",
+      "exit_code": 0,
+      "seconds": 16.61
     },
     {
       "name": "Docker compose config",

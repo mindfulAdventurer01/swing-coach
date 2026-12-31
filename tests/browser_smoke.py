@@ -112,10 +112,10 @@ def main():
                 page.wait_for_function("!document.querySelector('.refImport input')?.disabled")
                 comparison.locator('label.refImport input').set_input_files(str(saved))
                 comparison.get_by_text("Validated reference session loaded",exact=False).wait_for()
-                comparison.get_by_label("Playback",exact=True).select_option("elapsed")
+                comparison.locator('select:has(option[value="elapsed"])').select_option("elapsed")
                 comparison.get_by_role("button",name="Play together").click()
                 comparison.get_by_role("button",name="Pause",exact=True).click()
-                comparison.get_by_label("Playback",exact=True).select_option("independent")
+                comparison.locator('select:has(option[value="elapsed"])').select_option("independent")
                 assert comparison.locator("video[controls]").count()==2
                 with page.expect_download() as pair_download:
                     comparison.get_by_role("button",name="Export paired checkpoints (1)").click()
@@ -130,7 +130,7 @@ def main():
                     archive.get_by_role("button",name="Export backup").click()
                 backup_path=tmp/"archive-backup.json";backup_download.value.save_as(str(backup_path))
                 backup=json.loads(backup_path.read_text());assert backup["schema"]==2 and len(backup["records"])==1
-                archive.get_by_label("Saved records",exact=False).select_option("session:"+backup["records"][0]["id"])
+                archive.locator("select[size]").first.select_option("session:"+backup["records"][0]["id"])
                 archive.get_by_role("button",name="Restore to loaded original video").click()
                 archive.get_by_text("Restore attempted",exact=False).wait_for()
                 page.once("dialog",lambda dialog: dialog.accept())
