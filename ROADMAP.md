@@ -1,6 +1,6 @@
 # Swing Coach — Complete Development Roadmap
 
-**Roadmap revision:** 2.13 | **Prepared:** December 31, 2026 | **Current software baseline:** v0.5.22 engineering increment<br>
+**Roadmap revision:** 2.14 | **Prepared:** December 31, 2026 | **Current software baseline:** v0.5.23 engineering increment<br>
 **Product owner:** User | **Engineering approach:** Windows-first, local-first, coaching-first  
 **Live status:** [Swing Coach Development Tracker](https://chatgpt.com/space/page_4bd5a55b8f4c8191a12a58e57f4a2374)  
 **Purpose:** The long-term implementation plan, beyond v1.0, for every agreed objective. This is a proposed sequence and acceptance plan, not a statement that future features are complete.
@@ -307,6 +307,12 @@ M02-01 and M06-04 now include the pose packages by default. A second Compose fil
 - New Hybrid and Automatic imports can initiate local analysis once per clip. The browser saves the preference. Manual mode stays manual.
 - Tracking progress and cancellation are above the video. Coaching review identifies missing setup components, links to tentative checkpoint suggestions and groups unavailable measurements with specific guidance.
 - Checkpoint confirmation and practice targets remain user decisions. The browser test uses simulated model output to verify the workflow. Windows Docker testing with real swings and measurement validation remain open.
+
+## 3.24 Active execution record — December 31, 2026 (v0.5.23, video studio)
+
+The collapsible desktop sidebar and compact touch navigation separate coaching, checkpoints, editing, targets, review, comparison, archive, exports and diagnostics. Only the selected workspace is visible. The initial screen has three setup steps. Switching studio tools keeps the player mounted.
+
+The swing summary uses projected measurements and opt-in practice targets. Estimated checkpoints can generate a labeled preview. Only confirmed positions feed saved results. Real swing accuracy and usability on native Windows and tablet hardware remain open.
 
 ## 4. Release roadmap at a glance
 

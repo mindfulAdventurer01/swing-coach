@@ -1,6 +1,15 @@
-# Swing Coach v0.5.22 — Windows-first local prototype
+# Swing Coach v0.5.23 — Windows-first local prototype
 
 An original, coaching-first golf swing analysis application. No cloud account is required to use the app once dependencies and the optional pose model are installed.
+
+## Video studio
+
+1. Choose the club, shot, camera angle and handedness. Import or record one swing.
+2. Open **Swing coach** for a short summary. When tracking suggests a complete sequence, you can preview the results immediately. Use **Use practice targets** to opt in to grading or **Practice targets** to customize the ranges. The summary lists up to two on-target observations and two corrections. Without applicable targets it reports measurements only.
+3. Open **Checkpoints** to review estimated positions. Confirm or mark Address, Top and Impact before saving a review. Estimated positions stay out of saved scores and history.
+4. Open **Drawing tools** to place landmarks, draw, read frame timestamps or inspect tracking evidence. Switch to Hybrid or Manual for editing.
+
+Collapse the left navigation to give the player more space. On smaller screens swipe the top navigation horizontally. **Full review** contains coaching detail, history and review saving. **Compare** opens side-by-side playback. **Practice archive** holds trends, backups and practice sets. **Session & export** restores a session or creates a movie. **Diagnostics** contains local setup and multi-video benchmarking.
 
 ## Tracking a new swing
 
@@ -58,7 +67,7 @@ Use **Review all retests** to inspect a result. **Export progress** creates a pl
 
 ## Compare multiple videos
 
-Open **Multi-video benchmark** below the workspace. You can try it before loading a video. Select the three synthetic JSON files under examples/benchmark together. With one frame allowed, expect 7 hits out of 9 labels, one late prediction, one miss and 12.5 ms mean absolute error over 8 pairs. Set tolerance to zero to see the hit count drop to 6. These examples illustrate scoring only and cannot be mixed with recorded results.
+Open **Diagnostics → Multi-video benchmark**. You can try it before loading a video. Select the three synthetic JSON files under examples/benchmark together. With one frame allowed, expect 7 hits out of 9 labels, one late prediction, one miss and 12.5 ms mean absolute error over 8 pairs. Set tolerance to zero to see the hit count drop to 6. These examples illustrate scoring only and cannot be mixed with recorded results.
 
 For your own swings, follow the manual session procedure below and export one benchmark JSON per clip. Select up to 100 reports together (512 KB maximum per report). Every selection replaces the current set. Older v0.5.16 reports lack clip identity and frame timing. Re-export them from the original sessions. New reports include a sampled fingerprint and decoded frame index. The app rejects repeated fingerprints. Re-encoded copies may have a different fingerprint, so use each swing once.
 
@@ -194,7 +203,7 @@ The fixture tests evaluator arithmetic only. The CLI reports coverage, abstentio
 
 ## Tracking evidence and feedback eligibility
 
-Use **Tracking evidence** below the overlay tools after automatic tracking. Solid body points are matched to the displayed/presentation frame time and pass the initial in-image and 0.65 score checks; yellow is manual placement. If an independent decoded index is available, all pose samples must align uniquely without a guessed time offset. An untracked high-frame-rate frame is intentionally not graded using its nearest neighbor. Navigate to previous/next tracked frame or manually place the necessary points. Expand the landmark table to see missing or low-score observations, and clip-wide sample coverage.
+Use **Drawing tools → Tracking evidence** after automatic tracking. Solid body points are matched to the displayed/presentation frame time and pass the initial in-image and 0.65 score checks; yellow is manual placement. If an independent decoded index is available, all pose samples must align uniquely without a guessed time offset. An untracked high-frame-rate frame is intentionally not graded using its nearest neighbor. Navigate to previous/next tracked frame or manually place the necessary points. Expand the landmark table to see missing or low-score observations, and clip-wide sample coverage.
 
 Enable **Show ungraded points** and/or **Interpolate short gaps** to view hollow orange review-only points. Interpolation between adjacent reliable samples is bounded and disabled near confirmed impact; interpolated points never drive coaching grades. The metric cards list the contributing model/manual evidence or missing address/current landmarks. Lower model scores are not calibrated probabilities. Actual subject identity, tracking accuracy and view-dependent physical suitability require real footage validation.
 

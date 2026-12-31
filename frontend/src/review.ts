@@ -91,3 +91,22 @@ export function parseHistory(raw:string|null):Review[]{
  try{const list=JSON.parse(raw);return Array.isArray(list)?list.filter(validReview).slice(0,50):[]}
  catch{return []}
 }
+
+/** At most two strengths and two corrections, scoped to the observed positions. */
+export function summaryBullets(samples:Snapshot[]){
+ const result:{kind:'keep'|'work'|'neutral';text:string}[]=[];
+ const results=samples.flatMap(s=>s.feedback.map(f=>({phase:s.phase,f})));
+ const good=results.filter(({f})=>f.state==='good');
+ const issues=results.filter(({f})=>f.state==='bad'||f.state==='warn')
+  .sort((a,b)=>Number(b.f.state==='bad')-Number(a.f.state==='bad'));
+ const distinct=(items:typeof results)=>items.filter(({f},i)=>items.findIndex(x=>x.f.id===f.id)===i).slice(0,2);
+ const describe=({phase,f}:typeof results[number])=>f.name.replace(/^Projected /,'')+' at '+phase+' · '+f.value;
+ for(const item of distinct(good))result.push({kind:'keep',text:describe(item)+' (target '+item.f.target+').'});
+ for(const item of distinct(issues))result.push({kind:'work',text:describe(item)+' (target '+item.f.target+'). '+item.f.action});
+ if(!result.length){
+  const measured=results.filter(({f})=>f.state==='info'&&f.value!=='—');
+  const useful=measured.filter(({phase})=>phase!=='Address');
+  for(const item of distinct(useful.length?useful:measured))result.push({kind:'neutral',text:describe(item)});
+ }
+ return result;
+}

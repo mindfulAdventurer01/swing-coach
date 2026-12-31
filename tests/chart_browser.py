@@ -31,6 +31,7 @@ def main():
    page=browser.new_page(viewport={"width":1280,"height":900});page.set_default_timeout(8000)
    errors=[];page.on('pageerror',lambda e:errors.append(str(e)))
    page.goto(url)
+   page.get_by_role('navigation').get_by_role('button',name='Practice archive').click()
    archive=page.locator('.archivePanel')
    archive.locator('select[size]').first.select_option('review:9')
    archive.get_by_role('button',name='Select saved review').click()

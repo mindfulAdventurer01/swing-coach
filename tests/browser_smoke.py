@@ -56,7 +56,16 @@ def check_tracking_import(browser, url, clip):
                                   timebase="container-presentation", rotation_metadata=0))
     coaching.get_by_text("Review suggestions", exact=False).wait_for()
     assert "Address" in coaching.inner_text()
+    brief=page.locator(".brief")
+    assert "Estimated checkpoints" in brief.inner_text()
+    assert brief.locator(".neutral").count() > 0
+    brief.get_by_role("button",name="Use practice targets").click()
+    brief.locator(".keep").first.wait_for()
+    page.get_by_role("button",name="Collapse navigation").click()
+    page.get_by_role("button",name="Expand navigation").click()
+    coaching.get_by_text("Review suggestions", exact=False).click()
     assert "Not marked" in page.locator(".checkpoint").first.inner_text()
+    page.get_by_role("navigation").get_by_role("button",name="Swing coach").click()
     help_box = page.locator(".measurementHelp")
     assert not help_box.evaluate("e=>e.open")
     help_box.locator("summary").click()
@@ -132,6 +141,7 @@ def main():
                 page.get_by_label("Track new videos automatically").uncheck()
                 page.locator('input[type=file]').first.set_input_files(str(clip))
                 page.wait_for_function("document.querySelector('video')?.readyState >= 2")
+                page.get_by_role("navigation").get_by_role("button",name="Drawing tools",exact=True).click()
                 page.get_by_role("button",name="Read frame timestamps").click()
                 page.wait_for_function("document.querySelector('.timebaseBar')?.innerText.includes('decoded frames')")
                 page.get_by_role("button",name="Manual",exact=True).click()
@@ -140,7 +150,9 @@ def main():
                 canvas=page.locator(".stage canvas").first
                 canvas.click(position={"x":60,"y":70})
                 canvas.click(position={"x":160,"y":110})
+                page.get_by_role("navigation").get_by_role("button",name="Checkpoints",exact=True).click()
                 page.get_by_role("button",name="Mark",exact=True).first.click()
+                page.get_by_role("navigation").get_by_role("button",name="Drawing tools",exact=True).click()
                 page.get_by_title("Next indexed frame").click()
                 page.wait_for_function("document.querySelector('.stage')?.style.pointerEvents === 'auto'")
                 canvas.click(position={"x":80,"y":75});canvas.click(position={"x":180,"y":115})
@@ -165,9 +177,10 @@ def main():
                 page.get_by_role("button",name="Hybrid",exact=True).click()
                 # Verify geometry with narrower viewport and restored session.
                 page.set_viewport_size({"width":780,"height":900})
+                page.get_by_role("navigation").get_by_role("button",name="Session & export",exact=True).click()
                 restore=page.locator('label.restore').filter(has_text='Restore a saved session').locator('input')
                 restore.set_input_files(str(saved))
-                page.get_by_text("Session restored.",exact=True).wait_for()
+                page.get_by_text("Session restored; editing history begins",exact=False).wait_for()
                 invalid=tmp/"invalid.json";session["guides"][0]["points"]=[];invalid.write_text(json.dumps(session))
                 restore.set_input_files(str(invalid))
                 page.get_by_text("Error: Invalid session: persistent guides. No current data was replaced.",exact=True).wait_for()
@@ -179,6 +192,7 @@ def main():
                 movie=tmp/"review.mp4";movie_download.value.save_as(str(movie))
                 assert movie.read_bytes()[4:8]==b"ftyp"
                 # Checkpoint image export stays local; verify a real PNG download.
+                page.get_by_role("navigation").get_by_role("button",name="Compare",exact=True).click()
                 comparison=page.locator(".comparePanel")
                 with page.expect_download() as sheet_download:
                     comparison.get_by_role("button",name="Export my checkpoints (1)").click()
@@ -200,6 +214,7 @@ def main():
                 assert paired.read_bytes()[:8]==bytes.fromhex("89504e470d0a1a0a")
                 # Archive the full annotation session, confirm a round trip from SQLite,
                 # export backup, delete, then merge backup back into an empty archive.
+                page.get_by_role("navigation").get_by_role("button",name="Practice archive",exact=True).click()
                 archive=page.locator(".archivePanel")
                 archive.get_by_role("button",name="Save current session").click()
                 archive.get_by_text("Session saved to local database.",exact=False).wait_for()
