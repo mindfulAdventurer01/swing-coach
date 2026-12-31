@@ -1,0 +1,16 @@
+services:
+  swing-coach:
+    build:
+      context: .
+      args:
+        INSTALL_POSE: ${INSTALL_POSE:-0}
+    ports:
+      - "127.0.0.1:8000:8000"
+    volumes:
+      - ./models:/app/models:ro
+      - swing-data:/app/data
+    security_opt:
+      - no-new-privileges:true
+
+volumes:
+  swing-data:

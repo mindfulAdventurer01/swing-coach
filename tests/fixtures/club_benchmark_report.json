@@ -1,0 +1,64 @@
+{
+  "schema": 1,
+  "source": "synthetic",
+  "score_cutoff": 0.8,
+  "case_count": 1,
+  "unmatched_predictions_unscored": 1,
+  "ambiguous_duplicate_predictions": 0,
+  "groups": [
+    {
+      "method": "seeded-patch",
+      "view": "face-on",
+      "shot": "half",
+      "frames": 5,
+      "timestamp_matched": 4,
+      "both_visible": 3,
+      "both_measured_on_visible_pairs": 2,
+      "pair_coverage": 0.6666666666666666,
+      "endpoints": {
+        "grip": {
+          "visible": 4,
+          "measured": 3,
+          "abstained": 1,
+          "coverage": 0.75,
+          "error_image_height": {
+            "count": 3,
+            "mean": 0.210818510677892,
+            "median": 0.0,
+            "p90": 0.632455532033676
+          }
+        },
+        "clubhead": {
+          "visible": 3,
+          "measured": 2,
+          "abstained": 1,
+          "coverage": 0.6666666666666666,
+          "error_image_height": {
+            "count": 2,
+            "mean": 0.316227766016838,
+            "median": 0.316227766016838,
+            "p90": 0.632455532033676
+          }
+        }
+      },
+      "directed_shaft_angle_error_degrees": {
+        "count": 2,
+        "mean": 90.0,
+        "median": 90.0,
+        "p90": 180.0
+      },
+      "endpoint_direction_reversals_over_90_degrees": 1,
+      "no_club_frames": 1,
+      "no_club_false_detections": 1,
+      "no_club_false_rate": 1.0,
+      "occluded_endpoints": 1,
+      "predicted_occluded_endpoints": 0
+    }
+  ],
+  "limitations": [
+    "Synthetic input is an evaluator check, not accuracy evidence.",
+    "Label times must be actual decoded times; matches use 0.5 ms or tighter adjacent label spacing.",
+    "Unmatched predictions outside labeled timestamps are unscored; use explicit no-club negative labels.",
+    "Ridge candidates cannot be used as detected clubheads. This evaluates 2D endpoints, not clubface or 3D rotation."
+  ]
+}

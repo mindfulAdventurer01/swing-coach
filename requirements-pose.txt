@@ -1,0 +1,4 @@
+-r requirements.txt
+mediapipe==0.10.21
+numpy>=1.26,<2
+av>=13,<16

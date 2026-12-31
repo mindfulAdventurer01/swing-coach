@@ -1,0 +1,12 @@
+{
+  "schema": 1,
+  "source": "synthetic",
+  "cases": [
+    {"view":"face-on","shot":"half","aspect":2,
+     "labels":[{"t":0,"joints":{"nose":{"x":0.25,"y":0.25,"visible":true},"left_wrist":{"visible":false}}},{"t":0.1,"joints":{"nose":{"x":0.25,"y":0.25,"visible":true}}}],
+     "predictions":[{"t":0.01,"pose":{"nose":{"x":0.265,"y":0.25,"confidence":0.9},"left_wrist":{"x":0.5,"y":0.5,"confidence":0.8}}}]},
+    {"view":"down-the-line","shot":"full","aspect":1,
+     "labels":[{"t":0,"joints":{"nose":{"x":0.25,"y":0.25,"visible":true},"right_wrist":{"visible":false}}}],
+     "predictions":[{"t":0,"pose":{"nose":{"x":0.25,"y":0.25,"confidence":0.9},"right_wrist":{"x":0.5,"y":0.5,"confidence":0.1}}}]}
+  ]
+}

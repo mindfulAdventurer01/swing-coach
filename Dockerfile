@@ -1,0 +1,25 @@
+FROM node:22-bookworm-slim AS frontend
+WORKDIR /app/frontend
+COPY frontend/package*.json ./
+RUN npm ci --no-audit --no-fund
+COPY frontend/ ./
+RUN npm run build
+
+FROM python:3.11-slim
+WORKDIR /app
+ARG INSTALL_POSE=0
+RUN apt-get update && apt-get install -y --no-install-recommends ffmpeg fonts-liberation && rm -rf /var/lib/apt/lists/*
+COPY requirements*.txt ./
+RUN if [ "$INSTALL_POSE" = "1" ]; then \
+    apt-get update && apt-get install -y --no-install-recommends libgl1 libglib2.0-0 && rm -rf /var/lib/apt/lists/* && pip install --no-cache-dir -r requirements-pose.txt; \
+    else pip install --no-cache-dir -r requirements.txt; fi
+RUN groupadd --system swing && useradd --system --gid swing --create-home swing
+COPY backend/ backend/
+COPY models/ models/
+COPY --from=frontend /app/frontend/dist frontend/dist
+RUN mkdir /app/data && chown swing:swing /app/data
+ENV HOME=/home/swing SWING_DATA_DIR=/app/data
+USER swing
+EXPOSE 8000
+HEALTHCHECK --interval=15s --timeout=3s --start-period=15s --retries=3 CMD python -c "from urllib.request import urlopen; import json; assert json.load(urlopen('http://127.0.0.1:8000/api/status',timeout=2))['app_id']=='swing-coach-local'"
+CMD ["python","-m","uvicorn","backend.main:app","--host","0.0.0.0","--port","8000"]
