@@ -1,6 +1,12 @@
-# Swing Coach v0.5.23 — Windows-first local prototype
+# Swing Coach v0.5.24 — Windows-first local prototype
 
 An original, coaching-first golf swing analysis application. No cloud account is required to use the app once dependencies and the optional pose model are installed.
+
+## Appearance
+
+Choose **Themes** in the header. Try Fairway (the green default), Coastal Links, Heather, Azalea or Clubhouse. Selecting a card changes the interface immediately. **Done** or Escape closes the picker. **Restore green** returns to Fairway. The browser saves the preference locally when storage is available.
+
+The palette leaves your video, drawing colors, grade indicators and exported sessions unchanged. A small surprise awaits on the practice green before you load a video. The putting animation respects reduced-motion settings.
 
 ## Video studio
 

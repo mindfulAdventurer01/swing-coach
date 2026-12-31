@@ -1,3 +1,4 @@
+import {useAppearance,ThemePicker,PracticePin} from './Appearance';
 import {Navigation,SwingBrief,type Section} from './Studio';
 import {commitFocus} from './focusHistory';
 import BenchmarkSet from "./BenchmarkSet";
@@ -67,6 +68,7 @@ const catalogSize=coverageMatrix().length;
 const localReferences=()=>{try{return readLibrary(localStorage.getItem('swing-coach-reference-library-v1'))}catch{return {}}};
 const stateLabel={good:'On target',warn:'Near limit',bad:'Outside target',unknown:'Not measurable',info:'Measurement only'};
 export default function App(){
+ const appearance=useAppearance();
  const [section,setSection]=useState<Section>('coach');
  const studio=['coach','checkpoints','tools','targets'].includes(section);
  const go=(next:Section)=>{
@@ -476,8 +478,8 @@ export default function App(){
   unavailable.length===rows.length?'Pause on a tracked frame and check landmark quality.':
   !profile.enabled?'Choose Practice targets to compare with your own ranges.':'Review measured positions against your selected targets.';
  const s=midpoint(pose.left_shoulder,pose.right_shoulder),h=midpoint(pose.left_hip,pose.right_hip);
- return <div className="app">
-  <header><div className="brand"><div className="brandmark">SC</div><div><h1>Swing Coach</h1><p>Video studio</p></div></div><div className="head-actions"><span className="local"><span/>Local workspace</span><button className="secondary" disabled={!file||!mediaReady||sessionBusy} onClick={exportSession}>Export session</button><button className="secondary" disabled={!file} onClick={saveVideo}>Save video</button><button className="secondary" disabled={sessionBusy||recordingOpen} onClick={()=>{video.current?.pause();setSection("coach");setRecordingOpen(true);requestAnimationFrame(()=>document.querySelector(".cameraPanel")?.scrollIntoView({block:"start"}));}}>Record swing</button><button className="primary" onClick={()=>fileInput.current?.click()}>+ Import video</button><input type="file" ref={fileInput} accept="video/*" hidden onChange={e=>{load(e.target.files?.[0]);e.target.value='';}}/></div></header>
+ return <div className="app" data-palette={appearance.palette}>
+  <header><div className="brand"><div className="brandmark">SC</div><div><h1>Swing Coach</h1><p>Video studio</p></div></div><div className="head-actions"><ThemePicker {...appearance}/><span className="local"><span/>Local workspace</span><button className="secondary" disabled={!file||!mediaReady||sessionBusy} onClick={exportSession}>Export session</button><button className="secondary" disabled={!file} onClick={saveVideo}>Save video</button><button className="secondary" disabled={sessionBusy||recordingOpen} onClick={()=>{video.current?.pause();setSection("coach");setRecordingOpen(true);requestAnimationFrame(()=>document.querySelector(".cameraPanel")?.scrollIntoView({block:"start"}));}}>Record swing</button><button className="primary" onClick={()=>fileInput.current?.click()}>+ Import video</button><input type="file" ref={fileInput} accept="video/*" hidden onChange={e=>{load(e.target.files?.[0]);e.target.value='';}}/></div></header>
   <div className="studioShell">
    <Navigation active={section} go={go} recording={recordingOpen}/>
    <main className={studio?'studioGrid':'singleScreen'}>
@@ -501,7 +503,7 @@ export default function App(){
      {!busy&&message&&<p role="status">{message}</p>}
      {warning&&<p className="hint">{warning}</p>}
     </div>
-    {!url?<div className="empty" onDragOver={e=>e.preventDefault()} onDrop={e=>{e.preventDefault();load(e.dataTransfer.files[0]);}}><div className="empty-icon">▶</div><h3>Start with one swing</h3><p>Drop a video here, or record a swing with your camera.</p><button className="primary" onClick={()=>fileInput.current?.click()}>Choose video</button><small>MP4 or another browser-supported format • stays local</small></div>:<div className="videoWrap"><div className="videoCanvas" ref={canvas} style={{aspectRatio:aspect,maxWidth:'min(100%, '+(aspect*550)+'px, '+(aspect*49)+'dvh, '+'max(180px, '+(aspect*100)+'dvh - '+(aspect*430)+'px))'}}>
+    {!url?<div className="empty" onDragOver={e=>e.preventDefault()} onDrop={e=>{e.preventDefault();load(e.dataTransfer.files[0]);}}><PracticePin unlock={appearance.unlock}/><h3>Start with one swing</h3><p>Drop a video here, or record a swing with your camera.</p><button className="primary" onClick={()=>fileInput.current?.click()}>Choose video</button><small>MP4 or another browser-supported format • stays local</small></div>:<div className="videoWrap"><div className="videoCanvas" ref={canvas} style={{aspectRatio:aspect,maxWidth:'min(100%, '+(aspect*550)+'px, '+(aspect*49)+'dvh, '+'max(180px, '+(aspect*100)+'dvh - '+(aspect*430)+'px))'}}>
       <video ref={video} key={url} src={url} playsInline preload="auto" onLoadedMetadata={()=>{const v=video.current!;if(!Number.isFinite(v.duration)||v.duration<=0||!v.videoWidth||!v.videoHeight){setMessage('This file has no usable video duration or dimensions.');return;}setDuration(v.duration);setMediaDimensions({w:v.videoWidth,h:v.videoHeight});setAspect(v.videoWidth/v.videoHeight);v.playbackRate=speed;}} onLoadedData={()=>{const v=video.current!;setMediaReady(true);if(!supportsFrameClock())fallbackClock(v);else if(lastPresented.current===null)onSeeked();}} onTimeUpdate={()=>{const v=video.current!;if(!supportsFrameClock()&&!v.seeking)fallbackClock(v);}} onSeeking={onSeeking} onSeeked={onSeeked} onPlay={()=>setPlaying(true)} onPause={()=>setPlaying(false)} onEnded={()=>setPlaying(false)} onError={()=>{setMediaReady(false);setMessage('This video could not be played. Try an H.264 MP4 export.');}}/>
       {!!size.w&&<div className="stage" style={{pointerEvents:canEdit?'auto':'none',inset:'auto',left:contentRect.x,top:contentRect.y,width:size.w,height:size.h,visibility:seeking?'hidden':'visible'}}><Stage width={size.w} height={size.h} onClick={clickStage} onTap={clickStage}><Layer>
        {showSkeleton&&links.map(([a,b])=>pose[a]&&pose[b]&&Math.min(pose[a]!.confidence,pose[b]!.confidence)>=.65?<Line key={a+b} points={[...xy(pose[a]!),...xy(pose[b]!)]} stroke={a==='grip'?'#ffd24b':'#7ce9ba'} strokeWidth={2.5} listening={false}/>:null)}
@@ -641,7 +643,7 @@ export default function App(){
    <div className="screen" id="pane-setup" tabIndex={-1} hidden={section!=='setup'}>
    <DiagnosticsPanel/>
   <BenchmarkSet/>
-  <footer>Swing Coach v0.5.23 · Measurements use the camera view. True 3D rotation requires calibration.</footer>
+  <footer>Swing Coach v0.5.24 · Measurements use the camera view. True 3D rotation requires calibration.</footer>
    </div>
 </main></div>
  </div>;

@@ -18,6 +18,51 @@ from urllib.request import urlopen
 ROOT=Path(__file__).resolve().parents[1]
 
 
+def check_appearance(browser, url):
+    page = browser.new_page(reduced_motion="reduce")
+    page.set_default_timeout(6000)
+    page.goto(url)
+    app = page.locator(".app")
+    picker = page.get_by_role("button", name="Themes", exact=True)
+    dialog = page.get_by_role("dialog", name="Choose a theme")
+    assert app.get_attribute("data-palette") == "fairway"
+    picker.click()
+    assert dialog.locator("[data-palette]").count() == 5
+    page.keyboard.press("Escape")
+    assert picker.evaluate("e=>document.activeElement===e")
+    page.get_by_role("button", name="Putt on the practice green").click()
+    assert "19th Hole" in page.locator(".practicePin").inner_text()
+    assert page.locator(".puttBall").evaluate("e=>getComputedStyle(e).animationName") == "none"
+    picker.click()
+    colors = set()
+    for palette in ("fairway","coast","heather","azalea","slate","nineteen"):
+        card = dialog.locator(f'button[data-palette="{palette}"]')
+        card.click()
+        assert card.get_attribute("aria-pressed") == "true"
+        assert app.get_attribute("data-palette") == palette
+        colors.add(page.locator(".rail").evaluate("e=>getComputedStyle(e).backgroundColor"))
+    assert len(colors) == 6
+    dialog.get_by_text("Done", exact=True).click()
+    page.reload()
+    assert app.get_attribute("data-palette") == "nineteen"
+    for width in (1101,901,780,390,320):
+        page.set_viewport_size({"width":width,"height":720})
+        picker.click()
+        assert dialog.locator('button[aria-pressed="true"]').evaluate("e=>e===document.activeElement")
+        assert page.evaluate("document.body.scrollWidth<=innerWidth")
+        assert dialog.evaluate("e=>e.scrollWidth<=e.clientWidth")
+        assert dialog.locator("[data-palette]").count() == 6
+        page.keyboard.press("Escape")
+    picker.click()
+    dialog.get_by_text("Restore green").click()
+    assert app.get_attribute("data-palette") == "fairway"
+    page.evaluate("localStorage.setItem('swing-coach-appearance-v1','broken')")
+    page.reload()
+    assert app.get_attribute("data-palette") == "fairway"
+    page.close()
+    print("Theme switching, bonus, keyboard, reload, reduced motion and responsive layouts passed.")
+
+
 def check_tracking_import(browser, url, clip):
     """Mock pose endpoints only. Real browser, file import and UI state transitions."""
     page = browser.new_page()
@@ -61,6 +106,13 @@ def check_tracking_import(browser, url, clip):
     assert brief.locator(".neutral").count() > 0
     brief.get_by_role("button",name="Use practice targets").click()
     brief.locator(".keep").first.wait_for()
+    before = brief.inner_text()
+    video = page.locator(".videoCanvas video").element_handle()
+    page.get_by_role("button", name="Themes", exact=True).click()
+    page.get_by_role("dialog").get_by_text("Coastal Links").click()
+    page.keyboard.press("Escape")
+    assert video.evaluate("e=>e===document.querySelector('.videoCanvas video')")
+    assert brief.inner_text() == before and len(requests) == 1
     page.get_by_role("button",name="Collapse navigation").click()
     page.get_by_role("button",name="Expand navigation").click()
     coaching.get_by_text("Review suggestions", exact=False).click()
@@ -134,6 +186,7 @@ def main():
                             if response.status==200:break
                     except OSError:time.sleep(.1)
                 else:raise RuntimeError("Local app did not start.")
+                check_appearance(browser, url)
                 check_tracking_import(browser, url, clip)
                 page=browser.new_page(viewport={"width":1280,"height":900},accept_downloads=True)
                 errors=[];page.on("pageerror",lambda e: errors.append(str(e)))

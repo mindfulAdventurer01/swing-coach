@@ -23,7 +23,7 @@ import threading
 ROOT=Path(__file__).resolve().parents[1]
 MODEL=Path(os.environ.get("SWING_POSE_MODEL", ROOT/"models"/"pose_landmarker_full.task"))
 MAX_BYTES=150*1024*1024
-VERSION="0.5.23"
+VERSION="0.5.24"
 app=FastAPI(title="Swing Coach local API",version=VERSION)
 app.add_middleware(LocalBoundary,max_body_bytes=MAX_BYTES+1024*1024)
 app.include_router(archive_router)
