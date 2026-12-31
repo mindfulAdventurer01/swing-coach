@@ -23,3 +23,16 @@
 .progressMarks{display:flex;gap:5px;flex-wrap:wrap;list-style:none;padding:0!important}.progressMarks li{margin:0!important}.carryFields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.carryFields input{width:100%;min-width:0}.focusPlan form label{display:grid;gap:4px;margin:10px 0}.focusPlan summary{cursor:pointer}.focusPlan .candidateBox button{margin-top:10px}
 .historySearch{margin:14px 0;border:1px solid #d4e2d8;border-radius:10px;padding:14px;background:#f7faf6}.historySearch summary{font-weight:650;cursor:pointer}.historySearch fieldset{min-width:0;border:0;padding:10px 0}.historySearch .syncBar input{width:auto}.historySearch p{margin:9px 0}.historyHits,.historySearch pre{max-height:300px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere}.historySearch select{max-width:100%}.focusTrendRow{display:grid;width:100%;grid-template-columns:auto 1fr auto;gap:12px;align-items:center;color:#215843;background:white;border:1px solid #d4e2d8;padding:8px;margin:5px 0;cursor:pointer}.focusTrendRow meter{width:100%}
 .trendChart{margin:12px 0;padding:14px;border:1px solid #d2e0d9;border-radius:12px;background:white;min-width:0;overflow-wrap:anywhere}.trendChart p{margin:10px 0}.trendChart select{max-width:100%;width:100%}.trendChart h4{margin:14px 0 6px}.trendLegend{display:flex;flex-wrap:wrap;gap:12px;font-size:12px;margin-bottom:10px}.trendCue{background:#eff7ef;border-left:3px solid #137453;padding:10px}
+
+.trackingStrip,.coachNext{margin:0 0 14px;padding:12px 14px;border-radius:10px;background:#eff7f1;border:1px solid #cce4d4;color:#194f3a;font-size:13px;line-height:1.5}
+.trackingStrip label{display:inline-flex;align-items:center;gap:7px;font-weight:650;margin-right:14px}
+.trackingStrip input{accent-color:#196346}
+.trackingRun{display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding-top:8px;font-weight:600}
+.trackingRun progress{width:72px;accent-color:#196346}
+.trackingStrip p,.coachNext p,.measurementHelp p{margin:5px 0;overflow-wrap:anywhere}
+.coachNext a{display:block;color:#176249;margin-top:8px;font-weight:650}
+.coachNext button{margin-top:6px}
+.measurementHelp{margin:14px 0;font-size:13px;line-height:1.5}
+.measurementHelp summary{cursor:pointer;font-weight:650;color:#36594c}
+.measurementHelp>div{padding-top:10px;margin-top:10px;border-top:1px solid #dbe7db}
+#swing-checkpoints{scroll-margin-top:80px}

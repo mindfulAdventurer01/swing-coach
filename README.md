@@ -1,6 +1,14 @@
-# Swing Coach v0.5.21 — Windows-first local prototype
+# Swing Coach v0.5.22 — Windows-first local prototype
 
 An original, coaching-first golf swing analysis application. No cloud account is required to use the app once dependencies and the optional pose model are installed.
+
+## Tracking a new swing
+
+**Track new videos automatically** is on by default in Hybrid and Automatic modes. The browser remembers your choice. Each new import or accepted camera recording starts one local analysis when setup is ready and the clip is within the 150 MiB limit. Manual mode skips analysis. Turn the switch off before importing a video to restore saved work without running a new job.
+
+Watch progress above the video or cancel there. If setup is incomplete, follow the model or package guidance in **Coaching review**. After fixing setup, use **Recheck pose setup** and **Analyze this clip**. A failed or cancelled job waits for an explicit retry.
+
+Follow **Review suggestions** to inspect candidate checkpoints. Confirm Address or mark your setup frame to establish the baseline. Expand **Unavailable measurements** for missing landmarks and camera restrictions. Practice targets remain opt-in. Tracking does not establish true 3D rotation or automatically locate the clubhead.
 
 ## Explore measurement history
 

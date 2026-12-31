@@ -18,6 +18,81 @@ from urllib.request import urlopen
 ROOT=Path(__file__).resolve().parents[1]
 
 
+def check_tracking_import(browser, url, clip):
+    """Mock pose endpoints only. Real browser, file import and UI state transitions."""
+    page = browser.new_page()
+    page.set_default_timeout(7000)
+    requests = []
+    errors = []
+    page.on("pageerror", lambda e: errors.append(str(e)))
+    status = dict(pose_ready=False, model_present=False, missing_pose_packages=["av"])
+    page.route("**/api/status", lambda route: route.fulfill(json=status))
+    page.route("**/api/analyze?*", lambda route: requests.append(route))
+    page.goto(url)
+    coaching = page.locator(".coachNext")
+    coaching.get_by_text("Missing pose_landmarker_full.task", exact=False).wait_for()
+    assert "av" in coaching.inner_text()
+    upload = page.locator("input[type=file]").first
+    upload.set_input_files(str(clip))
+    page.wait_for_function("document.querySelector('video')?.readyState >= 2")
+    status.update(pose_ready=True, model_present=True, missing_pose_packages=[])
+    coaching.get_by_text("Recheck pose setup").click()
+    coaching.get_by_role("button", name="Analyze this clip").wait_for()
+    assert not requests
+    page.reload()
+    upload.set_input_files(str(clip))
+    page.locator(".trackingRun").wait_for()
+    assert len(requests) == 1
+    def point(x, y):
+        return dict(x=x, y=y, confidence=1)
+    frames = []
+    for i in range(58):
+        y = .6 - .45 * min(1, max(0, (i-6)/18), max(0, (35-i)/11)) - .4 * min(1, max(0, (i-35)/12))
+        pose = dict(left_wrist=point(.48,y), right_wrist=point(.52,y),
+                    left_shoulder=point(.4,.35), right_shoulder=point(.6,.35),
+                    left_hip=point(.45,.65), right_hip=point(.55,.65))
+        frames.append(dict(t=i/30, pose=pose))
+    requests[0].fulfill(json=dict(frames=frames, width=320, height=180, fps=30,
+                                  timebase="container-presentation", rotation_metadata=0))
+    coaching.get_by_text("Review suggestions", exact=False).wait_for()
+    assert "Address" in coaching.inner_text()
+    assert "Not marked" in page.locator(".checkpoint").first.inner_text()
+    help_box = page.locator(".measurementHelp")
+    assert not help_box.evaluate("e=>e.open")
+    help_box.locator("summary").click()
+    assert "Grip and Clubhead" in help_box.inner_text()
+    toggle = page.get_by_label("Track new videos automatically")
+    toggle.uncheck()
+    page.reload()
+    assert not toggle.is_checked()
+    upload.set_input_files(str(clip))
+    coaching.get_by_role("button", name="Analyze this clip").wait_for()
+    toggle.check()
+    page.get_by_role("button", name="Manual", exact=True).click()
+    upload.set_input_files(str(clip))
+    coaching.get_by_text("Pause and place landmarks", exact=False).wait_for()
+    page.get_by_role("button", name="Automatic", exact=True).click()
+    coaching.get_by_role("button", name="Analyze this clip").wait_for()
+    assert len(requests) == 1
+    upload.set_input_files(str(clip))
+    page.locator(".trackingRun").wait_for()
+    assert len(requests) == 2
+    requests[1].fulfill(status=503, json={"detail": "Test analysis unavailable"})
+    page.get_by_text("Test analysis unavailable").wait_for()
+    coaching.get_by_role("button", name="Analyze this clip").wait_for()
+    assert len(requests) == 2
+    coaching.get_by_role("button", name="Analyze this clip").click()
+    page.locator(".trackingRun").wait_for()
+    assert len(requests) == 3
+    page.get_by_role("button", name="Cancel analysis").click()
+    requests[2].fulfill(json={})
+    page.get_by_text("Analysis cancelled or discarded.", exact=False).wait_for()
+    assert len(requests) == 3
+    assert not errors, errors
+    page.close()
+    print("Tracking import passed with simulated pose responses.")
+
+
 def main():
     try:
         from playwright.sync_api import sync_playwright
@@ -50,9 +125,11 @@ def main():
                             if response.status==200:break
                     except OSError:time.sleep(.1)
                 else:raise RuntimeError("Local app did not start.")
+                check_tracking_import(browser, url, clip)
                 page=browser.new_page(viewport={"width":1280,"height":900},accept_downloads=True)
                 errors=[];page.on("pageerror",lambda e: errors.append(str(e)))
                 page.goto(url)
+                page.get_by_label("Track new videos automatically").uncheck()
                 page.locator('input[type=file]').first.set_input_files(str(clip))
                 page.wait_for_function("document.querySelector('video')?.readyState >= 2")
                 page.get_by_role("button",name="Read frame timestamps").click()

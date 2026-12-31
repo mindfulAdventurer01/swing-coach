@@ -1,6 +1,6 @@
 # Swing Coach — Complete Development Roadmap
 
-**Roadmap revision:** 2.12 | **Prepared:** December 30, 2026 | **Current software baseline:** v0.5.21 engineering increment  
+**Roadmap revision:** 2.13 | **Prepared:** December 31, 2026 | **Current software baseline:** v0.5.22 engineering increment<br>
 **Product owner:** User | **Engineering approach:** Windows-first, local-first, coaching-first  
 **Live status:** [Swing Coach Development Tracker](https://chatgpt.com/space/page_4bd5a55b8f4c8191a12a58e57f4a2374)  
 **Purpose:** The long-term implementation plan, beyond v1.0, for every agreed objective. This is a proposed sequence and acceptance plan, not a statement that future features are complete.
@@ -301,6 +301,12 @@ M07-04, M07-07 and M05-08 now cover ten analytics features for matching saved re
 M02-01 and M06-04 now include the pose packages by default. A second Compose file fetches the model during image build. The lightweight package set remains available. A clean Linux Python installation loaded the official model and ran CPU inference on an empty-scene control. This confirms pipeline operation only.
 
 297 automated tests passed. Headless Chromium passed the synthetic application smoke test and desktop and narrow chart checks. Docker and Windows execution, mobile device acceptance and golf accuracy require separate validation.
+
+## 3.23 Active execution record — December 31, 2026 (v0.5.22, import and coaching)
+
+- New Hybrid and Automatic imports can initiate local analysis once per clip. The browser saves the preference. Manual mode stays manual.
+- Tracking progress and cancellation are above the video. Coaching review identifies missing setup components, links to tentative checkpoint suggestions and groups unavailable measurements with specific guidance.
+- Checkpoint confirmation and practice targets remain user decisions. The browser test uses simulated model output to verify the workflow. Windows Docker testing with real swings and measurement validation remain open.
 
 ## 4. Release roadmap at a glance
 

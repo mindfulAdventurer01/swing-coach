@@ -23,7 +23,7 @@ import threading
 ROOT=Path(__file__).resolve().parents[1]
 MODEL=Path(os.environ.get("SWING_POSE_MODEL", ROOT/"models"/"pose_landmarker_full.task"))
 MAX_BYTES=150*1024*1024
-VERSION="0.5.21"
+VERSION="0.5.22"
 app=FastAPI(title="Swing Coach local API",version=VERSION)
 app.add_middleware(LocalBoundary,max_body_bytes=MAX_BYTES+1024*1024)
 app.include_router(archive_router)
@@ -31,12 +31,18 @@ JOBS=JobRegistry()
 CAPTURE_LOCK=threading.BoundedSemaphore(1)
 RECORDING_LOCK=threading.BoundedSemaphore(1)
 
+def missing_pose_packages():
+    return [name for name in ('mediapipe', 'av', 'numpy') if importlib.util.find_spec(name) is None]
+
 def available():
-    return MODEL.is_file() and all(importlib.util.find_spec(m) is not None for m in ('mediapipe','av','numpy'))
+    return MODEL.is_file() and not missing_pose_packages()
 
 @app.get("/api/status")
 def status():
-    return {"app_id":"swing-coach-local","version":VERSION,"pose_ready":available(),"model_present":MODEL.is_file(),"local_only":True,"frame_index_ready":ffprobe_available(),"club_capture_ready":capture_available(),"recording_finalize_ready":recording_available()}
+    missing = missing_pose_packages()
+    model = MODEL.is_file()
+    return {"app_id":"swing-coach-local","version":VERSION,"pose_ready":model and not missing,
+            "model_present":model,"missing_pose_packages":missing,"local_only":True,"frame_index_ready":ffprobe_available(),"club_capture_ready":capture_available(),"recording_finalize_ready":recording_available()}
 
 @app.get("/api/diagnostics")
 async def diagnostics():
