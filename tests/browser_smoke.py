@@ -85,6 +85,10 @@ uvicorn.run(main.app,host="127.0.0.1",port=PORT)
                 assert page.locator("li").count()==3
                 assert page.locator("video[controls]").is_visible()
                 page.wait_for_function("document.querySelector('video')?.readyState>=2")
+                metrics=page.get_by_role("region",name="Swing measurements")
+                values=metrics.locator("dd").all_text_contents()
+                assert len(values)==4 and values[2].startswith("71%") and values[3].startswith("0° → 0°")
+                assert metrics.bounding_box()["y"]>=page.locator("video").bounding_box()["y"]+page.locator("video").bounding_box()["height"]-1
                 assert page.locator("input:visible").count()==0
                 assert len(uploads)==1
                 menu=page.get_by_label("Swing history")
@@ -95,6 +99,7 @@ uvicorn.run(main.app,host="127.0.0.1",port=PORT)
                 menu.select_option(item["digest"])
                 page.get_by_text("Next swing",exact=True).wait_for()
                 assert page.locator("video").count()==0
+                assert metrics.locator("dd").all_text_contents()==values
                 upload.set_input_files({"name":"renamed.mp4","mimeType":"video/mp4","buffer":clip.read_bytes()})
                 page.get_by_text("renamed.mp4",exact=True).wait_for()
                 page.get_by_text("Next swing",exact=True).wait_for()
@@ -102,8 +107,11 @@ uvicorn.run(main.app,host="127.0.0.1",port=PORT)
                 for width in (1280,768,390,320):
                     page.set_viewport_size({"width":width,"height":800})
                     assert page.evaluate("document.body.scrollWidth<=innerWidth")
+                    rows=metrics.locator("dl div").evaluate_all("els=>new Set(els.map(e=>e.offsetTop)).size")
+                    assert rows==(1 if width>=768 else 2), (width,rows)
                 upload.set_input_files({"name":"empty.mp4","mimeType":"video/mp4","buffer":b""})
                 page.get_by_role("alert").wait_for()
+                assert metrics.count()==0
                 assert not errors,errors
                 print("Simple review passed: import, automatic analysis, feedback, local history, duplicate reuse and responsive layouts.")
             finally:

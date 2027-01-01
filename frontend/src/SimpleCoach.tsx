@@ -1,5 +1,5 @@
 import {useEffect,useRef,useState} from 'react';
-import {findings,type Finding,type Observations} from './findings';
+import {swingReview,type SwingReview,type Observations} from './findings';
 import {videoDigest} from './VideoLibrary';
 import {tooLarge} from './analysisProgress';
 import './simple.css';
@@ -15,7 +15,7 @@ export default function SimpleCoach(){
  const [entries,setEntries]=useState<Entry[]>([]);
  const [clip,setClip]=useState<File|null>(null),[url,setUrl]=useState('');
  const [name,setName]=useState(''),[status,setStatus]=useState(''),[error,setError]=useState('');
- const [points,setPoints]=useState<Finding[]>([]),[saved,setSaved]=useState(false);
+ const [{points,tiles},setReview]=useState<SwingReview>({points:[],tiles:[]}),[saved,setSaved]=useState(false);
  const [drag,setDrag]=useState(false);
  const refresh=async()=>{
   try{
@@ -42,7 +42,7 @@ export default function SimpleCoach(){
   const current=()=>active.current===run;
   const signal=run.controller.signal;
   const step=(text:string)=>{if(current())setStatus(text)};
-  setPoints([]);setError('');setSaved(false);setName(source.name);setClip(null);setUrl('');
+  setReview({points:[],tiles:[]});setError('');setSaved(false);setName(source.name);setClip(null);setUrl('');
   step('Checking your video…');
   try{
    const history=!(source instanceof File);
@@ -78,7 +78,7 @@ export default function SimpleCoach(){
     result=await response.json() as Observations;
    }
    if(!current())return;
-   setPoints(findings(result));
+   setReview(swingReview(result));
    setSaved(result.cached!==false);
    if(result.cached===false)setError('Your feedback is ready, but couldn’t be saved. Check free space on this computer.');
    void refresh();
@@ -104,7 +104,15 @@ export default function SimpleCoach(){
    <h1>Review your swing</h1><p>Drop in a video of one swing for a few coaching tips.</p>
    <button onClick={choose}>Choose video</button><small>Analyzed on this computer · Up to 45 seconds</small>
   </section>:<section className={'results'+(!url?' textOnly':'')}>
+   {(url||tiles.length>0)&&<div className="swing">
    {url&&<video key={url} controls playsInline preload="metadata" src={url} onError={()=>{setUrl('')}}/>}
+   {tiles.length>0&&<section className="metrics" aria-label="Swing measurements">
+    <h2>Swing measurements <span>Estimated from video</span></h2>
+    <dl>{tiles.map(tile=><div key={tile.label}>
+     <dt>{tile.label}</dt><dd>{tile.value}<small>{tile.detail}</small></dd>
+    </div>)}</dl>
+   </section>}
+   </div>}
    <article aria-live="polite"><h1>{status||'Swing feedback'}</h1><p className="filename">{name}</p>
     {status&&<progress aria-label="Analyzing swing"/>}
     {points.length>0&&<><ul>{points.map(p=><li key={p.text} className={p.kind}><strong>{labels[p.kind]}</strong>{p.text}</li>)}</ul>

@@ -1,6 +1,7 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {findings} from './.test/findings.js';
+import {swingReview} from './.test/findings.js';
+const findings=data=>swingReview(data).points;
 function swing(shift=0,lean=0){
  const pt=(x,y)=>({x,y,confidence:.98});
  const frames=Array.from({length:58},(_,i)=>{
@@ -20,6 +21,7 @@ test('one priority for several changes, plus mixed results',()=>{
 });
 test('unreliable subjects, clocks and geometry get recording guidance only',()=>{
  for(const patch of [{quality:{multi_pose_frames:2}},{quality:{identity_uncertain:true}},{frames:[]},{timebase:'approximate'},{rotation_metadata:90}]){
+  assert.deepEqual(swingReview({...swing(),...patch}).tiles,[]);
   assert.deepEqual(findings({...swing(),...patch}).map(x=>x.kind),['note']);
  }
  assert.throws(()=>findings({...swing(),frames:[{t:-1,pose:{}}]}));
@@ -39,4 +41,19 @@ test('a single unreliable setup frame does not become the reference',()=>{
   pose.left_shoulder.x=.8;
   assert.deepEqual(findings(data).map(x=>x.kind),['keep','keep']);
  }
+});
+test('measurements use clip timestamps, setup torso length and view-corrected angles',()=>{
+ const data=swing(.12,.13);
+ const tiles=swingReview(data).tiles;
+ assert.deepEqual(tiles.map(t=>t.value),['0.60 s','0.37 s','71%','0° → 38°']);
+ for(const f of data.frames)f.t*=1.2;
+ const slower=swingReview(data).tiles;
+ assert.equal(slower[1].value,'0.44 s');
+ assert.deepEqual(slower.slice(2),tiles.slice(2));
+});
+test('missing head tracking omits just that tile and true zero values remain visible',()=>{
+ const data=swing();
+ assert.equal(swingReview(data).tiles[2].value,'0%');
+ for(const f of data.frames)delete f.pose.nose;
+ assert.deepEqual(swingReview(data).tiles.map(t=>t.label),['Setup to top','Top to return','Torso tilt']);
 });

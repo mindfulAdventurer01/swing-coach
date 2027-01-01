@@ -33,6 +33,10 @@ cd ..
 
 Use `launch-windows.bat` for subsequent starts. Rebuild the frontend after pulling changes. These are source instructions. Windows packaging is still experimental.
 
+## Reading the measurements
+
+Tiles beneath the video show the available estimates. The first two measure elapsed video time from setup to the top and from the top until the hands return near setup height. Slow-motion exports can stretch those times. Head shift measures the change in nose position from setup to the top as a percentage of your torso length at setup. Torso tilt shows the angle from vertical at setup and again when the hands return. The app skips values it cannot estimate.
+
 ## What the bullets mean
 
 The app estimates the top of the backswing and the return of the hands toward setup height. It compares head position and upper-body angle with your own setup across several frames. A visible change can be worth reviewing. It does not establish a swing fault. These two camera-view estimates cannot confirm ball contact, club position or true hip and shoulder rotation.

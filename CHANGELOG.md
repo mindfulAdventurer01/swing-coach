@@ -5,6 +5,7 @@ See [Validation](VALIDATION.md) for the current test results and [Roadmap](ROADM
 ## 0.6.0 — Simplified swing review
 
 - Choose one video to start analysis immediately and see a short list of observations next to playback.
+- Show available timing, head shift and torso tilt measurements below the video and in saved reviews.
 - Reopen feedback from History. New imports store analysis metadata only. Existing library data remains intact.
 - Hide the old studio, tools and settings from the production build. The previous README and workflow remain in Git history.
 

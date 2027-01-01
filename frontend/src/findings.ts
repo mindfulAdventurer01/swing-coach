@@ -6,11 +6,13 @@ import {validateFrames} from './session.js';
 export type Finding={kind:'keep'|'review'|'focus'|'note';text:string};
 export type Observations={frames:Frame[];width:number;height:number;timebase:string;rotation_metadata?:unknown;
  quality?:{multi_pose_frames?:number;identity_uncertain?:boolean};cached?:boolean;cache_error?:string};
-const note=(text:string):Finding[]=>[{kind:'note',text}];
+export type Tile={label:string;value:string;detail:string};
+export type SwingReview={points:Finding[];tiles:Tile[]};
+const note=(text:string,tiles:Tile[]=[]):SwingReview=>({points:[{kind:'note',text}],tiles});
 
 // Compare the golfer with their own setup in the image. These provisional
 // full-swing review cues are deliberately independent of club and handedness.
-export function findings(data:Observations,aspect?:number,duration=45):Finding[]{
+export function swingReview(data:Observations,aspect?:number,duration=45):SwingReview{
  const meta=metaFromResponse(data);
  if(!meta||!validateFrames(data.frames,duration))throw Error('The saved analysis is incomplete. Try importing the video again.');
  const ratio=aspect??meta.width/meta.height;
@@ -24,6 +26,11 @@ export function findings(data:Observations,aspect?:number,duration=45):Finding[]
  const sample=(phase:string)=>frames.find(f=>f.t===candidates.find(c=>c.phase===phase)?.t);
  const start=sample('Address'),top=sample('Top'),back=sample('Impact');
  if(!start||!top||!back)return note('I couldn’t follow a complete swing. Include a brief pause at setup and keep your hands, shoulders and hips in view through the finish.');
+ // Use video timestamps. The return is estimated from wrist height, not ball contact.
+ const tiles:Tile[]=[
+  {label:'Setup to top',value:(top.t-start.t).toFixed(2)+' s',detail:'Video time'},
+  {label:'Top to return',value:(back.t-top.t).toFixed(2)+' s',detail:'Hands near setup height'}
+ ];
  const torso=(p:Pose)=>{
   const shoulders=midpoint(p.left_shoulder,p.right_shoulder),hips=midpoint(p.left_hip,p.right_hip);
   if(!shoulders||!hips||distance(shoulders,hips,ratio)<.06)return null;
@@ -38,11 +45,15 @@ export function findings(data:Observations,aspect?:number,duration=45):Finding[]
  }
  const length=medianAt(start.t,p=>torso(p)?.length);
  const initialTilt=medianAt(start.t,p=>torso(p)?.tilt);
- if(!length||initialTilt===undefined)return note('Pause briefly at setup with both shoulders and hips in view.');
+ if(!length||initialTilt===undefined)return note('Pause briefly at setup with both shoulders and hips in view.',tiles);
  const x=medianAt(start.t,p=>p.nose?.x),y=medianAt(start.t,p=>p.nose?.y);
  const movement=x===undefined||y===undefined?undefined:medianAt(top.t,p=>
   p.nose?Math.hypot((x-p.nose.x)*ratio,y-p.nose.y)/length:undefined);
  const lean=medianAt(back.t,p=>torso(p)?.tilt);
+ if(movement!==undefined)tiles.push({label:'Head shift',value:Math.round(movement*100)+'%',detail:'At top, % of setup torso length'});
+ tiles.push(lean===undefined
+  ?{label:'Torso tilt',value:Math.round(initialTilt)+'°',detail:'At setup, from vertical'}
+  :{label:'Torso tilt',value:Math.round(initialTilt)+'° → '+Math.round(lean)+'°',detail:'Setup to hand return'});
  let focus='';
  if(lean!==undefined){
   const change=lean-initialTilt;
@@ -61,6 +72,6 @@ export function findings(data:Observations,aspect?:number,duration=45):Finding[]
  }
  const result=[...positives,...reviews];
  if(focus)result.push({kind:'focus',text:focus});
- if(!result.length)return note('I could follow your hands up and back down, but couldn’t confidently assess your head or posture. Try a steady, well-lit side view.');
- return result;
+ if(!result.length)return note('Compare the measurements with another swing filmed from the same position.',tiles);
+ return {points:result,tiles};
 }
