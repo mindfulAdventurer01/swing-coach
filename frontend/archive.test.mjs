@@ -192,3 +192,38 @@ test('legacy anchor cannot bridge nominal and presentation-clock reviews',()=>{
  assert.equal(comparable(a,{...b,capture:setup}),true);
  assert.equal(comparable(a,{...b,capture:{...setup,clock:'nominal'}}),false);
 });
+import {insights,targetBand} from './.test/trendInsights.js';
+function trendRow(states){
+ const row=consistency(a,states.map((s,i)=>measured(i,10+i,s))).rows[0];
+ return {...row,target:'15.0° ± 2.0°'};
+}
+test('rolling mean waits for a full window and handles ungraded clips',()=>{
+ const result=insights(trendRow(['good','bad','good','info','good']),3);
+ assert.deepEqual(result.means,[null,null,11,12,13]);assert.deepEqual(result.hits,[null,null,2,null,null]);
+});
+test('milestones track first hit, current run and earliest longest run',()=>{
+ const r=insights(trendRow(['bad','good','good','bad','good','good']),3);
+ assert.equal(r.best,2);assert.equal(r.end,2);assert.equal(r.streak,2);assert.equal(r.first,1);assert.equal(r.peakEnd,2);
+});
+test('target shading accepts displayed angle and percentage formats only',()=>{
+ const row=trendRow(['good','bad','warn']);
+ assert.deepEqual(targetBand(row),[13,17]);
+ assert.deepEqual(targetBand({...row,unit:'%',target:'≤ 20% of address torso length'}),[0,20]);
+ assert.equal(targetBand({...row,unit:'%'}),null);
+ assert.equal(targetBand({...row,graded:0}),null);
+ assert.equal(targetBand({...row,target:'15 units'}),null);
+});
+test('two separate complete windows needed for a direction cue',()=>{
+ const row=trendRow(['bad','bad','good','good','good','warn']);
+ assert.equal(insights(row,3).change,1);assert.equal(insights(row,5).change,null);
+ row.samples[3].date=row.samples[2].date;assert.equal(insights(row,3).change,null);
+});
+test('ungraded observations cannot earn a milestone',()=>{
+ const r=insights(trendRow(['info','info','info']),3);
+ assert.equal(r.first,-1);assert.equal(r.peakEnd,-1);assert.equal(r.streak,0);assert.equal(r.recent,null);
+});
+test('declining and all-hit windows give different follow-ups',()=>{
+ const a=insights(trendRow(['good','good','good','warn','bad','warn']),3);
+ const b=insights(trendRow(['good','good','good']),3);
+ assert.match(a.next,/Fewer/);assert.match(b.next,/playing pace/);
+});

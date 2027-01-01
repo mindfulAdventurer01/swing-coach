@@ -1,8 +1,9 @@
-import {useState} from 'react';
+import {lazy,Suspense,useState} from 'react';
 import {consistencyCsv,type Consistency} from './consistency.js';
 import {positionName} from './positions.js';
 import type {Review} from './review';
 
+const TrendChart=lazy(()=>import('./TrendChart.js'));
 export default function ConsistencyPanel({result,onReview,scope}:{result:Consistency;onReview:(r:Review)=>void;scope:string}){
  const [key,setKey]=useState('');
  const row=result.rows.find(r=>r.key===key)??result.rows[0];
@@ -18,6 +19,7 @@ export default function ConsistencyPanel({result,onReview,scope}:{result:Consist
  return <div className="consistency">
   <div className="panelTitle"><h3>Shot consistency · {scope}</h3><button type="button" className="secondary" onClick={save}>Export all series as CSV</button></div>
   <label>Checkpoint and measurement<select value={row.key} onChange={e=>setKey(e.target.value)}>{result.rows.map(r=><option key={r.key} value={r.key}>{title(r)}</option>)}</select></label>
+  <Suspense fallback={<p>Loading local chart…</p>}><TrendChart key={row.key+samples.length} row={row} onReview={onReview}/></Suspense>
   <div className="spreadStats">{[['Measured clips',samples.length+' / '+result.clips],['Median',fmt(stats.median)],['Typical spread',fmt(stats.mad,true)],['Range',fmt(stats.min)+' – '+fmt(stats.max)],['Within target',row.graded?row.within+' / '+row.graded+' graded':'Ungraded']].map(([k,v])=><div key={k}><small>{k}</small><strong>{v}</strong></div>)}</div>
   {split?<><div className="timingReview"><h4>{explanation}</h4>
   <table><thead><tr><th>Saved order</th><th>Median</th><th>Spread</th><th>Within target</th></tr></thead>

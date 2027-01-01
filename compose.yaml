@@ -3,7 +3,7 @@ services:
     build:
       context: .
       args:
-        INSTALL_POSE: ${INSTALL_POSE:-0}
+        INSTALL_POSE: ${INSTALL_POSE:-1}
     ports:
       - "127.0.0.1:8000:8000"
     volumes:

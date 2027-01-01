@@ -1,0 +1,8 @@
+services:
+  swing-coach:
+    build:
+      args:
+        INSTALL_POSE: "1"
+        INCLUDE_MODEL: "1"
+    environment:
+      SWING_POSE_MODEL: /opt/swing/models/pose_landmarker_full.task

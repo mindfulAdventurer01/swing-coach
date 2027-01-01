@@ -428,3 +428,21 @@ test('pattern drills use distinct retests and preserve shot instructions',()=>{
  assert.ok(mixed.steps.some(s=>s.includes('carry')));assert.ok(repeat.steps.some(s=>s.includes('P6')));
  assert.match(drillFor('stance',profile,'P1').title,/setup/);
 });
+
+import {summaryBullets} from './.test/review.js';
+test('brief uses graded checkpoints only for praise or corrections, including mixed results',()=>{
+ const row=(state,id)=>({state,id,name:id,value:'15°',target:'10°',action:'Check setup.'});
+ const samples=[{phase:'Top',feedback:[row('good','arm'),row('unknown','hip'),row('warn','elbow')]},
+  {phase:'Impact',feedback:[row('bad','arm'),row('info','tilt')]}];
+ const brief=summaryBullets(samples);
+ assert.deepEqual(brief.map(x=>x.kind),['keep','work','work']);
+ assert.match(brief[0].text,/arm at Top/);
+ assert.match(brief[1].text,/arm at Impact.*Check setup/);
+ assert.deepEqual(summaryBullets([]),[]);
+});
+test('brief limits neutral measurements and excludes unavailable results',()=>{
+ const samples=checkpointsReviewed({Address:0,Top:1,Impact:2},()=>base,defaultProfile(),1,{});
+ const brief=summaryBullets(samples);
+ assert.equal(brief.length,2);
+ assert.ok(brief.every(item=>item.kind==='neutral'&&!item.text.includes('Address')));
+});

@@ -1,4 +1,6 @@
-"""Local API. Uploaded videos are decoded in a temporary directory and deleted."""
+"""Local API. Decode from temporary files. Original retention requires explicit opt-in."""
+import hashlib
+from . import library
 import importlib.util
 import json
 import os
@@ -21,22 +23,29 @@ from .checkpoint_capture import capture_checkpoints
 import threading
 
 ROOT=Path(__file__).resolve().parents[1]
-MODEL=Path(os.environ.get("SWING_POSE_MODEL", ROOT/"models"/"pose_landmarker_full.task"))
-MAX_BYTES=150*1024*1024
-VERSION="0.5.20"
+MODEL=library.model_path()
+MAX_BYTES=library.MAX_VIDEO
+VERSION="0.5.25"
 app=FastAPI(title="Swing Coach local API",version=VERSION)
 app.add_middleware(LocalBoundary,max_body_bytes=MAX_BYTES+1024*1024)
 app.include_router(archive_router)
+app.include_router(library.router)
 JOBS=JobRegistry()
 CAPTURE_LOCK=threading.BoundedSemaphore(1)
 RECORDING_LOCK=threading.BoundedSemaphore(1)
 
+def missing_pose_packages():
+    return [name for name in ('mediapipe', 'av', 'numpy') if importlib.util.find_spec(name) is None]
+
 def available():
-    return MODEL.is_file() and all(importlib.util.find_spec(m) is not None for m in ('mediapipe','av','numpy'))
+    return MODEL.is_file() and not missing_pose_packages()
 
 @app.get("/api/status")
 def status():
-    return {"app_id":"swing-coach-local","version":VERSION,"pose_ready":available(),"model_present":MODEL.is_file(),"local_only":True,"frame_index_ready":ffprobe_available(),"club_capture_ready":capture_available(),"recording_finalize_ready":recording_available()}
+    missing = missing_pose_packages()
+    model = MODEL.is_file()
+    return {"app_id":"swing-coach-local","version":VERSION,"pose_ready":model and not missing,
+            "model_present":model,"missing_pose_packages":missing,"local_only":True,"frame_index_ready":ffprobe_available(),"club_capture_ready":capture_available(),"recording_finalize_ready":recording_available()}
 
 @app.get("/api/diagnostics")
 async def diagnostics():
@@ -96,7 +105,7 @@ def analyze(path,job=None):
             "warning":warning}
 
 @app.post("/api/analyze")
-async def analyze_video(file:UploadFile=File(...),job_id:UUID|None=None):
+async def analyze_video(file:UploadFile=File(...),job_id:UUID|None=None,keep_original:bool=False):
     job=None
     try:
         if not available():
@@ -107,12 +116,14 @@ async def analyze_video(file:UploadFile=File(...),job_id:UUID|None=None):
         job.checkpoint()
         with tempfile.TemporaryDirectory(prefix="swing-coach-") as tmp:
             path=Path(tmp)/"video"
+            digest=hashlib.sha256()
             count=0
             with path.open("wb") as out:
                 while chunk:=await file.read(1024*1024):
                     job.checkpoint()
                     count+=len(chunk)
                     if count>MAX_BYTES:raise HTTPException(413,"Maximum video size is 150 MB.")
+                    digest.update(chunk)
                     out.write(chunk)
                     job.update(uploaded_bytes=count)
             if not count:raise HTTPException(400,"Empty video.")
@@ -123,6 +134,22 @@ async def analyze_video(file:UploadFile=File(...),job_id:UUID|None=None):
             except (ValueError,IndexError) as error:raise HTTPException(422,str(error)) from error
             except Exception as error:raise HTTPException(422,"Could not decode or analyze this video. Try an upright MP4 clip.") from error
             if job.finish("complete")=="cancelled":raise AnalysisCancelled()
+            result=dict(result)
+            try:
+                version=await run_in_threadpool(library.engine)
+                await run_in_threadpool(library.save_result,digest.hexdigest(),file.filename,result,version)
+                result["cached"]=True
+            except (HTTPException,OSError,ValueError) as exc:
+                result["cached"]=False
+                result["cache_error"]=exc.detail if isinstance(exc,HTTPException) else "Could not save analysis locally."
+            if keep_original:
+                try:
+                    await file.seek(0)
+                    await run_in_threadpool(library.retain,digest.hexdigest(),file)
+                    result["original_saved"]=True
+                except (HTTPException,OSError) as exc:
+                    result["original_saved"]=False
+                    result["original_error"]=exc.detail if isinstance(exc,HTTPException) else "Could not store original."
             return result
     except AnalysisCancelled as error:
         if job:job.finish("cancelled")
