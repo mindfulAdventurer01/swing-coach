@@ -1,6 +1,6 @@
 # Swing Coach — Complete Development Roadmap
 
-**Roadmap revision:** 2.15 | **Prepared:** December 31, 2026 | **Current software baseline:** v0.5.24 engineering increment<br>
+**Roadmap revision:** 2.16 | **Prepared:** December 31, 2026 | **Current software baseline:** v0.5.25 engineering increment<br>
 **Product owner:** User | **Engineering approach:** Windows-first, local-first, coaching-first  
 **Live status:** [Swing Coach Development Tracker](https://chatgpt.com/space/page_4bd5a55b8f4c8191a12a58e57f4a2374)  
 **Purpose:** The long-term implementation plan, beyond v1.0, for every agreed objective. This is a proposed sequence and acceptance plan, not a statement that future features are complete.
@@ -317,6 +317,10 @@ The swing summary uses projected measurements and opt-in practice targets. Estim
 ## 3.25 Active execution record — December 31, 2026 (v0.5.24, appearance)
 
 Five palettes are available from the header with a bonus palette on the practice green. Selection is local to the browser and independent of practice targets, session exports and tracking. Keyboard navigation, responsive layouts and reduced motion are covered by the browser smoke test. Native tablet and Windows checks remain open.
+
+## 3.26 Active execution record — December 31, 2026 (v0.5.25, local video library)
+
+M02 and M07 now include local caching by exact video content, model and engine compatibility checks, opt-in original retention, storage usage, independent deletion and explicit reanalysis. Manual session snapshots and graded reviews stay separate. A generated clip and simulated pose worker exercised the real browser, local server restart, SQLite persistence and renamed video reuse without another upload. Native Windows and Docker volume recovery still need hardware validation.
 
 ## 4. Release roadmap at a glance
 

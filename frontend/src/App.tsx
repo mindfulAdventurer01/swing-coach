@@ -1,3 +1,4 @@
+import VideoLibrary,{videoDigest} from './VideoLibrary';
 import {useAppearance,ThemePicker,PracticePin} from './Appearance';
 import {Navigation,SwingBrief,type Section} from './Studio';
 import {commitFocus} from './focusHistory';
@@ -114,6 +115,9 @@ export default function App(){
  const [trackImport,setTrackImport]=useState(()=>{try{return localStorage.getItem(trackingPreference)!=='off'}catch{return true}});
  const [setupProblem,setSetupProblem]=useState('');
  const pendingImport=useRef(false);
+ const [keepOriginal,setKeepOriginal]=useState(()=>{try{return localStorage.getItem('swing-coach-keep-original')==='yes'}catch{return false}});
+ const [checking,setChecking]=useState(false);
+ const [cacheIssue,setCacheIssue]=useState(false);
  const [ready,setReady]=useState(false),[statusChecked,setStatusChecked]=useState(false),[busy,setBusy]=useState(false),[message,setMessage]=useState(''),[warning,setWarning]=useState('');
  const analysisJob=useRef<{id:string;cancel:boolean}|null>(null);
  const [analysisProgress,setAnalysisProgress]=useState<AnalysisProgress|null>(null),[cancelPending,setCancelPending]=useState(false);
@@ -264,15 +268,16 @@ export default function App(){
  const step=(dir:-1|1)=>{video.current?.pause();seek(stepTarget(time,dir,fps,duration,frameIndex));};
  const cancelServer=(id:string)=>fetch('/api/analysis-jobs/'+id+'/cancel',{method:'POST'}).catch(()=>null);
  const discardAnalysis=()=>{const job=analysisJob.current;if(job){job.cancel=true;void cancelServer(job.id);}analysisAbort.current?.abort();analysisJob.current=null;setAnalysisProgress(null);setCancelPending(false);};
- const cancelAnalysis=()=>{const job=analysisJob.current;if(!job)return;job.cancel=true;setCancelPending(true);void cancelServer(job.id);};
+ const cancelAnalysis=()=>{const job=analysisJob.current;if(!job)return;
+  if(checking){job.cancel=true;setMessage('Library lookup cancelled.');analysisAbort.current?.abort();analysisJob.current=null;setChecking(false);setBusy(false);return;}job.cancel=true;setCancelPending(true);void cancelServer(job.id);};
  const load=(f?:File)=>{
   if(!f)return;setSection("coach");requestAnimationFrame(()=>{document.querySelector(".playerColumn")?.scrollTo(0,0);window.scrollTo(0,0)});
-  pendingImport.current=trackImport&&mode!=='Manual'&&!tooLarge(f.size);
+  pendingImport.current=mode!=='Manual'&&!tooLarge(f.size);setChecking(false);setCacheIssue(false);
   setCameraSetup(emptySetup);setRecordingOpen(false);fpsUserSet.current=false;restoreTicket.current++;setSessionBusy(false);setSessionNotice('');setSelection(null);setDrawingScope('frame');video.current?.pause();indexAbort.current?.abort();discardAnalysis();window.clearTimeout(seekTimeout.current);seekEpoch.current++;lastPresented.current=null;setFrameIndex(null);setIndexBusy(false);setIndexNotice('');setSeeking(false);setMediaReady(false);setFrameSource('pending');setAnnotationClock(supportsFrameClock()?'presentation':'nominal');setMediaDimensions({w:16,h:9});setAspect(16/9);clubAbort.current?.abort();clubAbort.current=null;setClubBusy(false);setClubFrames([]);setClubProofs({});setShaftPreview(null);setClubNotice('');generation.current++;setBusy(false);setFile(f);setUrl(URL.createObjectURL(f));setTime(0);setDuration(0);setFps(30);setFrames([]);setPoseMeta(null);dispatchAnnotation({type:'replace'});setMarks({});setDetailMarks({});setPending([]);setMessage('');setWarning('');setPlaying(false);
  };
  const saveVideo=()=>{if(!file)return;const u=URL.createObjectURL(file),a=document.createElement('a');a.href=u;a.download=file.name;a.click();setTimeout(()=>URL.revokeObjectURL(u),1000);};
  const seek=(t:number)=>{replayStop.current?.();const v=video.current;if(!v||!mediaReady||!Number.isFinite(t))return;const target=Math.max(0,Math.min(duration,t));if(Math.abs(v.currentTime-target)<.000001&&!v.seeking)return;onSeeking();v.currentTime=target;setPending([]);};
- const chooseMode=(next:Mode)=>{if(sessionBusy||next===mode)return;video.current?.pause();setPending([]);setSelection(null);clubAbort.current?.abort();setShaftPreview(null);setMode(next);};
+ const chooseMode=(next:Mode)=>{if(sessionBusy||next===mode)return;if(checking&&next==='Manual')cancelAnalysis();video.current?.pause();setPending([]);setSelection(null);clubAbort.current?.abort();setShaftPreview(null);setMode(next);};
  const toggle=()=>{const v=video.current;if(!v)return;if(v.paused)v.play().catch(e=>setMessage(String(e)));else v.pause();};
  const setConfig=(patch:Partial<Profile>)=>{if(sessionBusy)return;const next={...profile,...patch};const newKey=keyProfile(next);if(newKey!==keyProfile(profile)){setProfiles(p=>({...p,[keyProfile(profile)]:profile}));setProfile(profiles[newKey]||savedReferences[newKey]?.profile||defaultProfile(next.club,next.shot,next.view,next.handed));setReferenceNote(savedReferences[newKey]?.note||'');setReferenceStatus('');}else setProfile(next.referencePin&&Object.keys(patch).some(k=>k!=='enabled')?{...next,referencePin:{...next.referencePin,modified:true}}:next);};
  useEffect(()=>{setReferenceNote(savedReferences[keyProfile(profile)]?.note||'');},[profile.club,profile.shot,profile.view,profile.handed]);
@@ -288,7 +293,7 @@ export default function App(){
  };
  const exportReferences=()=>{const url=URL.createObjectURL(new Blob([encodeLibrary(savedReferences)],{type:'application/json'}));const a=document.createElement('a');a.href=url;a.download='swing-reference-library.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)};
  const importReferences=async(f?:File)=>{if(!f)return;const imported=readLibrary(await f.text());const keys=Object.keys(imported);if(!keys.length){setReferenceStatus('No valid profiles found.');return}const next={...savedReferences,...imported};if(persistReferences(next)){const match=next[keyProfile(profile)];if(match){setProfile(match.profile);setReferenceNote(match.note)}setReferenceStatus('Imported '+keys.length+' profiles. Matching saved entries replaced; all targets remain user-selected.')}};
- const analyze=async()=>{
+ const analyze=async(force=false)=>{
   if(!file||busy||sessionBusy||!mediaReady||analysisJob.current)return;
   pendingImport.current=false;
   const g=generation.current,controller=new AbortController(),job={id:crypto.randomUUID(),cancel:false};
@@ -300,24 +305,51 @@ export default function App(){
    const response=await fetch('/api/analysis-jobs/'+job.id,{signal:controller.signal});if(!response.ok)return;
    const data:unknown=await response.json();if(current()&&validAnalysisProgress(data,job.id))setAnalysisProgress(data);
   }catch{/* A polling failure does not imply analysis failed. */}finally{polling=false;}};
-  const timer=window.setInterval(()=>void poll(),500);
-  try{const body=new FormData();body.append('file',file);const r=await fetch('/api/analyze?job_id='+job.id,{method:'POST',body,signal:controller.signal});const data=await r.json();if(!current())return;
+  let timer:number|undefined;
+  let hit=false;
+  try{
+   let response:Response|undefined;
+   if(!force){
+    setChecking(true);
+    try{
+     const digest=await videoDigest(file);
+     if(!current()||job.cancel)return;
+     const saved=await fetch('/api/library/'+digest+'/analysis',{cache:'no-store',signal:controller.signal});
+     if(!current()||job.cancel)return;
+     if(saved.status===200){response=saved;hit=true}
+     else if(saved.status===409){
+      setCacheIssue(true);setMessage('Saved analysis uses a different engine or model. Choose Reanalyze to replace it.');return;
+     }
+    }catch{/* A cache outage must not prevent new analysis. */}
+    finally{if(current())setChecking(false)}
+   }
+   if(!current()||job.cancel)return;
+   if(!response){
+    if(!ready||(!force&&!trackImport)){setMessage('');return;}
+    timer=window.setInterval(()=>void poll(),500);
+    const body=new FormData();body.append('file',file);
+    response=await fetch('/api/analyze?job_id='+job.id+(keepOriginal?'&keep_original=true':''),{method:'POST',body,signal:controller.signal});
+   }
+   const r=response,data=await r.json();if(!current())return;
    if(job.cancel){setMessage('Analysis cancelled or discarded. Existing analysis retained.');return;}
    if(!r.ok)throw Error(data.detail||'Analysis failed');
    if(!Number.isFinite(data.width)||!Number.isFinite(data.height)||Math.abs(data.width/data.height-aspect)>.02||(data.rotation_metadata&&Number(data.rotation_metadata)!==0)||(frameIndex&&frameIndex.rotation!==0)){throw Error('Pose decoding and displayed orientation/aspect may not match. Export an upright square-pixel MP4; manual review remains available.');}
    if(!validateFrames(data.frames,duration))throw Error('Pose analysis returned invalid or unordered frame data. Existing analysis retained.');
    const meta=metaFromResponse(data);if(!meta)throw Error('Pose analysis returned invalid timebase or geometry metadata. Existing analysis retained.');
-   setFrames(data.frames);setPoseMeta(meta);if(!fpsLocked.current&&!fpsUserSet.current&&Number.isFinite(data.fps)&&data.fps>=1&&data.fps<=1000)setFps(data.fps);setMessage('Pose tracking complete. Mark swing checkpoints to activate comparisons.');setWarning((data.warning||'')+(data.timebase==='approximate'?' Analysis timebase is approximate.':''));
-  }catch(e){if(current())setMessage(job.cancel?'Cancellation requested; result discarded. Local worker may still be stopping.':e instanceof Error?e.message:String(e));}
+   setFrames(data.frames);setPoseMeta(meta);if(!fpsLocked.current&&!fpsUserSet.current&&Number.isFinite(data.fps)&&data.fps>=1&&data.fps<=1000)setFps(data.fps);setCacheIssue(false);
+   const original=data.original_saved?' Original saved.':data.original_error?' Original not saved. '+data.original_error:'';
+   setMessage(hit?'Reused saved analysis. No video upload or new tracking needed.':
+    (data.cached?'Pose tracking complete. Analysis saved to Video library.':data.cache_error?'Tracking complete. Analysis was not saved. '+data.cache_error:'Pose tracking complete.')+original);setWarning((data.warning||'')+(data.timebase==='approximate'?' Analysis timebase is approximate.':''));
+   }catch(e){if(current()&&hit)setCacheIssue(true);if(current())setMessage(job.cancel?'Cancellation requested; result discarded. Local worker may still be stopping.':e instanceof Error?e.message:String(e));}
   finally{window.clearInterval(timer);if(current()){setBusy(false);analysisAbort.current=null;analysisJob.current=null;setCancelPending(false);setAnalysisProgress(null);}}
  };
  // Consume each import once. Never retry automatically after a failure or cancellation.
  useEffect(()=>{
   if(!pendingImport.current)return;
-  if(!trackImport||mode==='Manual'){pendingImport.current=false;return;}
+  if(mode==='Manual'){pendingImport.current=false;return;}
   if(!mediaReady||!duration||!statusChecked||sessionBusy||!file)return;
   pendingImport.current=false;
-  if(ready&&!busy)void analyze();
+  if(!busy)void analyze();
  },[file,mediaReady,duration,statusChecked,ready,sessionBusy,busy,mode,trackImport]);
  const trackClub=async()=>{
   if(!file||!url||clubBusy||indexBusy||mode!=='Hybrid'||!editable)return;
@@ -458,7 +490,7 @@ export default function App(){
    // Commit only after full validation. Invalidate outstanding work from the earlier session.
    pendingImport.current=false;
    generation.current++;indexAbort.current?.abort();discardAnalysis();clubAbort.current?.abort();
-   indexAbort.current=null;analysisAbort.current=null;clubAbort.current=null;setIndexBusy(false);setBusy(false);setClubBusy(false);setClubProgress(0);setShaftPreview(null);setClubNotice('');setWarning('');setIndexNotice('');
+   indexAbort.current=null;analysisAbort.current=null;clubAbort.current=null;setIndexBusy(false);setBusy(false);setChecking(false);setCacheIssue(false);setClubBusy(false);setClubProgress(0);setShaftPreview(null);setClubNotice('');setWarning('');setIndexNotice('');
    fpsUserSet.current=true;setAnnotationClock(data.video.annotationClock);setFrameIndex(data.video.frameIndex);setFps(data.video.fps);setProfile(data.profile);setProfiles(data.profiles);setMarks(data.marks);setDetailMarks(data.detailMarks);dispatchAnnotation({type:'replace',data:{manual:data.manual,drawings:data.drawings,guides:data.guides}});setFrames(data.frames);setPoseMeta(data.poseMeta);setClubFrames(data.clubFrames);setClubProofs(data.clubProofs);setMode(data.analysisMode);setPending([]);setSelection(null);setMessage('Session restored.');setSessionNotice('Session restored; editing history begins at the imported state.');
   }catch(e){if(token===generation.current&&ticket===restoreTicket.current)setSessionNotice(String(e));}
   finally{if(ticket===restoreTicket.current)setSessionBusy(false);}
@@ -469,7 +501,7 @@ export default function App(){
  const hasSuggestions=mode!=='Manual'&&proposals.candidates.length>0;
  const guidance=!file?'Open a swing video to begin.':
   !mediaReady?'Waiting for the first video frame.':
-  busy?'Tracking body landmarks. Keep this clip open.':
+  checking?'Checking the local library for this video.':busy?'Tracking body landmarks. Keep this clip open.':
   mode==='Manual'?'Pause and place landmarks with the Landmark tool. Mark Address at setup.':
   !frames.length?(oversized?'Trim this clip to 150 MiB or less for tracking.':ready?'Analyze this clip to measure body positions.':'Place landmarks manually or finish pose setup.'):
   !clipQuality.some(q=>q.usable)?'No reliable body landmarks detected. Try a clear, full-body view of one golfer or add landmarks in Hybrid mode.':
@@ -493,12 +525,17 @@ export default function App(){
    {recordingOpen&&<CameraRecorder finalizeReady={recordingFinalizeReady} onClose={()=>setRecordingOpen(false)} onUse={load}/>}
    <section className="panel review" tabIndex={0} ref={reviewRegion} onKeyDown={handleReviewKey} aria-label="Video review workspace"><div className="panelTitle"><div><h2>Video review</h2><p>{file?file.name:'Face-on or down the line'}</p></div><div className="seg">{(['Manual','Automatic','Hybrid'] as Mode[]).map(m=><button key={m} className={mode===m?'selected':''} onClick={()=>chooseMode(m)} aria-pressed={mode===m}>{m}</button>)}</div></div>
     <div className="trackingStrip">
-     <label><input type="checkbox" checked={trackImport} onChange={e=>{
+     <label><input type="checkbox" checked={trackImport} disabled={busy} onChange={e=>{
       const enabled=e.target.checked;setTrackImport(enabled);
       try{localStorage.setItem(trackingPreference,enabled?'on':'off')}catch{setMessage('Preference applies to this tab only.')}
      }}/> Track new videos automatically</label>
-     <span className="hint">{mode==='Manual'?'Paused in Manual mode':'Hybrid and Automatic modes · local processing'}</span>
-     {busy&&<div className="trackingRun" role="status"><progress aria-label="Tracking video"/><span>{describeProgress(analysisProgress,cancelPending)}</span>
+     <label><input type="checkbox" checked={keepOriginal} disabled={busy} onChange={e=>{
+      setKeepOriginal(e.target.checked);
+      try{localStorage.setItem('swing-coach-keep-original',e.target.checked?'yes':'no')}catch{setMessage('Original storage preference applies to this tab only.')}
+     }}/> Keep originals on new analyses</label>
+     {file&&<button className="textbtn libraryAction" onClick={()=>go('library')}>Video library</button>}
+     {busy&&checking&&<div role="status">Checking saved analysis… <button className="secondary" onClick={cancelAnalysis}>Cancel lookup</button></div>}
+     {busy&&!checking&&<div className="trackingRun" role="status"><progress aria-label="Tracking video"/><span>{describeProgress(analysisProgress,cancelPending)}</span>
       <button className="secondary" disabled={cancelPending} onClick={cancelAnalysis}>Cancel analysis</button></div>}
      {!busy&&message&&<p role="status">{message}</p>}
      {warning&&<p className="hint">{warning}</p>}
@@ -542,7 +579,8 @@ export default function App(){
      <strong>{busy?'Tracking in progress':hasSuggestions?'Review suggested checkpoints':'Next step'}</strong>
      <p>{guidance}</p>
      {!statusChecked?<p>Checking local pose setup…</p>:setupProblem&&<div><p>{setupProblem}</p><button className="secondary" onClick={checkSetup}>Recheck pose setup</button></div>}
-     {ready&&file&&mediaReady&&!busy&&!sessionBusy&&!oversized&&mode!=='Manual'&&!frames.length&&<button className="primary" onClick={analyze}>Analyze this clip</button>}
+     {ready&&file&&mediaReady&&!busy&&!sessionBusy&&!oversized&&mode!=='Manual'&&!frames.length&&<button className="primary" onClick={()=>void analyze(true)}>{cacheIssue?'Reanalyze':'Analyze this clip'}</button>}
+     {frames.length>0&&mode!=='Manual'&&ready&&!busy&&<button className="secondary" disabled={sessionBusy||oversized} onClick={()=>void analyze(true)}>Reanalyze</button>}
      {file&&mediaReady&&!busy&&<button className="textbtn" onClick={()=>go('checkpoints')}>{hasSuggestions?'Review suggestions · '+proposals.candidates.map(c=>c.phase).join(', '):'Go to swing checkpoints'}</button>}
     </div>
     </>}
@@ -563,7 +601,7 @@ export default function App(){
    </section>
    </div>
    <div className="screen" id="pane-checkpoints" tabIndex={-1} hidden={section!=='checkpoints'}>
-   <section id="swing-checkpoints" className="panel checkpoints"><div className="panelTitle"><div><h2>Swing checkpoints</h2><p>Pause and mark the key frames in sequence.</p></div><button disabled={!mediaReady||sessionBusy||busy||!ready||oversized||mode==='Manual'} className="secondary" onClick={analyze}>{busy?'Tracking…':'Run auto tracking'}</button></div>
+   <section id="swing-checkpoints" className="panel checkpoints"><div className="panelTitle"><div><h2>Swing checkpoints</h2><p>Pause and mark the key frames in sequence.</p></div><button disabled={!mediaReady||sessionBusy||busy||!ready||oversized||mode==='Manual'} className="secondary" onClick={()=>void analyze(true)}>{busy?'Tracking…':frames.length||cacheIssue?'Reanalyze':'Run auto tracking'}</button></div>
    <div className="checkpointsGrid">{checkpointNames.map(m=><div key={m} className={'checkpoint '+(phase===m?'current':'')}><strong>{corePosition[m]} · {m}</strong><span>{marks[m]===undefined?'Not marked':clock(marks[m]!)}</span><div><button disabled={!editable} onClick={()=>mark(m)}>{marks[m]===undefined?'Mark':'Replace'}</button>{marks[m]!==undefined&&<><button onClick={()=>{video.current?.pause();seek(marks[m]!)}}>Go</button><button title={'Clear '+m} onClick={()=>removeMark(m)}>×</button></>}</div></div>)}</div>
    {mode!=='Manual'&&frames.length>0&&<div className="candidateBox"><h3>Suggested checkpoints from auto tracking</h3><p>{bodyFrames.length?proposals.message:'Automatic candidates withheld until the body timeline is usable.'}</p><p className="hint">{Math.round(proposals.coverage*100)}% usable tracked samples. Candidate timing is heuristic, not a measurement of ball contact.</p>{proposals.candidates.map(c=><div key={c.phase} className="candidateRow"><div><strong>{c.phase} · {clock(c.t)}</strong><p>{c.evidence}</p></div><button className="secondary" onClick={()=>{reviewCandidate(c.t);}}>Review</button><button className="primary" disabled={!canMark(marks,c.phase,c.t)||!canSetPosition(marks,detailMarks,corePosition[c.phase],c.t)} onClick={()=>{reviewCandidate(c.t);mark(c.phase,c.t);}}>Confirm</button></div>)}</div>}
    <details className="detailedPositions"><summary>Intermediate swing positions (optional)</summary><p className="hint">Mark only positions actually reached by this swing. Short pitches, chips and half-swings may not include every position. A visible line crossing is a projection, not confirmation of true shaft or arm parallel.</p><div className="detailedGrid">{detailPositions.map(p=><div key={p} className={'checkpoint '+(currentPosition===p?'current':'')}><strong>{p} · {positionName[p]}</strong><span>{detailMarks[p]===undefined?'Not marked':clock(detailMarks[p]!)}</span><div><button disabled={!editable} onClick={()=>markDetail(p)}>{detailMarks[p]===undefined?'Mark':'Replace'}</button>{detailMarks[p]!==undefined&&<><button onClick={()=>{video.current?.pause();seek(detailMarks[p]!)}}>Go</button><button title={'Clear '+p} onClick={()=>removeDetail(p)}>×</button></>}</div></div>)}</div>
@@ -629,6 +667,9 @@ export default function App(){
    <div className="screen" id="pane-compare" tabIndex={-1} hidden={section!=='compare'}>
    <ComparePanel primaryFile={file} captureReady={clubCaptureReady} primaryAnnotationClock={annotationClock} primaryDrawingsAt={t=>[...(annotationLookup(drawings,t,fps,annotationClock,frameIndex)||[]),...guides]} primaryUrl={url} primaryName={file?.name||''} primaryMarks={marks} primaryDetails={detailMarks} primaryProfile={profile} primaryDuration={duration} primaryFps={fps} primaryIndex={frameIndex} primaryAspect={aspect} primaryPoseAt={poseAt} onApplyPersonalReference={applyPersonalReference} onOpen={()=>video.current?.pause()}/>
    </div>
+   {section==='library'&&<div className="screen" id="pane-library" tabIndex={-1}>
+    <VideoLibrary file={file} locked={busy||sessionBusy} open={clip=>{if(editorGeneration===generation.current)load(clip)}}/>
+   </div>}
    <div className="screen" id="pane-archive" tabIndex={-1} hidden={section!=='archive'}>
    {section==='archive'&&sessionNotice&&<p className="notice" role="status">{sessionNotice}</p>}
    <ArchivePanel revision={archiveRevision} history={history} current={previousReview??currentReview} canRestore={!!file&&mediaReady&&!sessionBusy} canSave={!!file&&mediaReady&&!sessionBusy} onSaveSession={saveArchiveSession} onRestoreSession={async f=>{if(editorGeneration!==generation.current)throw Error("Video changed while retrieving archive record. Select the original clip again.");await restore(f);}} onReview={r=>{setExtraReview(r);setSelectedReview(r.id);}} onRemoveReview={removeLocalReview} onRefreshHistory={refreshArchiveHistory} workspace={{schema:1,focus,references:{schema:2,profiles:savedReferences}}} onRestoreWorkspace={restoreWorkspace}/>
@@ -643,7 +684,7 @@ export default function App(){
    <div className="screen" id="pane-setup" tabIndex={-1} hidden={section!=='setup'}>
    <DiagnosticsPanel/>
   <BenchmarkSet/>
-  <footer>Swing Coach v0.5.24 · Measurements use the camera view. True 3D rotation requires calibration.</footer>
+  <footer>Swing Coach v0.5.25 · Measurements use the camera view. True 3D rotation requires calibration.</footer>
    </div>
 </main></div>
  </div>;

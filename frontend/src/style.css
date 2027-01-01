@@ -188,3 +188,9 @@
 }
 @media(max-width:1100px){.app .local{display:none}}
 @media(max-width:900px){.app .themeButton{margin-right:auto}}
+.videoLibrary .libraryRow{display:flex;align-items:center;flex-wrap:wrap;gap:12px;border-top:1px solid var(--line);padding:16px 0}
+.libraryRow>div{flex:1 1 260px;overflow-wrap:anywhere}
+.libraryRow p,.videoLibrary [role=status]{margin:5px 0;font-size:13px}
+.libraryRow details button{display:block;margin:6px 0 0}
+.videoLibrary .panelTitle{flex-wrap:wrap}
+.app .libraryAction{padding:3px 7px;font-size:12px}

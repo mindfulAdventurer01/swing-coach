@@ -154,6 +154,89 @@ def check_tracking_import(browser, url, clip):
     print("Tracking import passed with simulated pose responses.")
 
 
+def check_video_library(browser, clip, tmp):
+    """Exercise the real upload, SQLite, restart and UI. Only inference is stubbed."""
+    with socket.socket() as sock:
+        sock.bind(("127.0.0.1",0))
+        port=sock.getsockname()[1]
+    url=f"http://127.0.0.1:{port}"
+    stub="""
+import uvicorn
+from backend import main
+main.available=lambda: True
+main.analyze=lambda path,job: dict(frames=[dict(t=0,pose={})],fps=30,width=320,height=180,timebase="container-presentation",rotation_metadata=0)
+uvicorn.run(main.app,host="127.0.0.1",port=PORT)
+"""
+    def start():
+        proc=subprocess.Popen([sys.executable,"-c",stub.replace("PORT",str(port))],cwd=ROOT,
+            env={**os.environ,"SWING_DATA_DIR":str(tmp/"library-test")},stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)
+        for _ in range(120):
+            try:
+                with urlopen(url+"/api/status",timeout=.5) as r:
+                    if r.status==200:return proc
+            except OSError:time.sleep(.1)
+        stop(proc)
+        raise RuntimeError("Library test server did not start")
+    def stop(proc):
+        proc.terminate()
+        try:proc.wait(timeout=5)
+        except subprocess.TimeoutExpired:proc.kill();proc.wait()
+    server=start()
+    page=browser.new_page()
+    page.set_default_timeout(12000)
+    uploads=[]
+    errors=[]
+    page.on("pageerror",lambda e:errors.append(str(e)))
+    page.on("request",lambda r:uploads.append(r.url) if r.method=="POST" else None)
+    page.route("**/api/status",lambda route:route.fulfill(json={"pose_ready":True,"model_present":True}))
+    nav=page.get_by_role("navigation").get_by_role("button",name="Video library",exact=True)
+    def items():
+        with urlopen(url+"/api/library") as r:return json.load(r)["items"]
+    try:
+        page.goto(url)
+        checkbox=page.get_by_label("Keep originals on new analyses")
+        assert not checkbox.is_checked()
+        checkbox.check()
+        upload=page.locator("input[type=file]").first
+        upload.set_input_files(str(clip))
+        page.get_by_text("Original saved.",exact=False).wait_for()
+        assert len(uploads)==1 and len(items())==1
+        assert items()[0]["videoBytes"]==clip.stat().st_size
+        stop(server)
+        server=start()
+        page.reload()
+        assert checkbox.is_checked()
+        checkbox.uncheck()
+        upload.set_input_files({"name":"renamed.mp4","mimeType":"video/mp4","buffer":clip.read_bytes()})
+        page.get_by_text("Reused saved analysis",exact=False).wait_for()
+        assert len(uploads)==1
+        page.reload()
+        nav.click()
+        page.get_by_role("button",name="Open video").click()
+        page.get_by_text("Reused saved analysis",exact=False).wait_for()
+        assert len(uploads)==1
+        page.get_by_role("button",name="Reanalyze",exact=True).click()
+        page.get_by_text("Pose tracking complete.",exact=False).wait_for()
+        assert len(uploads)==2 and len(items())==1
+        nav.click()
+        page.get_by_text("Manage",exact=True).click()
+        page.once("dialog",lambda d:d.accept())
+        page.get_by_role("button",name="Delete original").click()
+        page.get_by_text("Deleted saved original.",exact=False).wait_for()
+        assert items()[0]["videoBytes"]==0 and items()[0]["analysisBytes"]>0
+        page.get_by_role("button",name="Save original to library").click()
+        page.get_by_text("Original saved on this computer.",exact=True).wait_for()
+        assert len(items())==1
+        page.once("dialog",lambda d:d.accept())
+        page.get_by_role("button",name="Delete both").click()
+        page.get_by_text("No saved clips or analyses yet.",exact=True).wait_for()
+        assert not items() and not errors,errors
+        print("Library passed: opt-in retention, restart, renamed reuse, no repeat uploads, forced refresh, deletion.")
+    finally:
+        page.close()
+        stop(server)
+
+
 def main():
     try:
         from playwright.sync_api import sync_playwright
@@ -186,6 +269,7 @@ def main():
                             if response.status==200:break
                     except OSError:time.sleep(.1)
                 else:raise RuntimeError("Local app did not start.")
+                check_video_library(browser,clip,tmp)
                 check_appearance(browser, url)
                 check_tracking_import(browser, url, clip)
                 page=browser.new_page(viewport={"width":1280,"height":900},accept_downloads=True)

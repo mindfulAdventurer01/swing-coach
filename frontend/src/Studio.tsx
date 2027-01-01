@@ -9,6 +9,7 @@ const destinations=[
  ['targets','Practice targets','M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0 M16 12a4 4 0 1 1-8 0 4 4 0 1 1 8 0'],
  ['review','Full review','M5 3h14v18H5z M9 8h6 M9 12h6 M9 16h4'],
  ['compare','Compare','M3 5h7v14H3z M14 5h7v14h-7z'],
+ ['library','Video library','M3 5h18v14H3z M9 8l6 4-6 4z M6 2h12'],
  ['archive','Practice archive','M3 3h18v5H3z M5 8v12h14V8 M10 12h4'],
  ['files','Session & export','M12 3v12m-5-5 5 5 5-5 M4 15v5h16v-5'],
  ['setup','Diagnostics','M3 12h5l3-8 3 16 3-8h4']

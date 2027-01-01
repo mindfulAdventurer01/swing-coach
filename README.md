@@ -1,4 +1,4 @@
-# Swing Coach v0.5.24 — Windows-first local prototype
+# Swing Coach v0.5.25 — Windows-first local prototype
 
 An original, coaching-first golf swing analysis application. No cloud account is required to use the app once dependencies and the optional pose model are installed.
 
@@ -19,7 +19,17 @@ Collapse the left navigation to give the player more space. On smaller screens s
 
 ## Tracking a new swing
 
-**Track new videos automatically** is on by default in Hybrid and Automatic modes. The browser remembers your choice. Each new import or accepted camera recording starts one local analysis when setup is ready and the clip is within the 150 MiB limit. Manual mode skips analysis. Turn the switch off before importing a video to restore saved work without running a new job.
+**Track new videos automatically** is on by default. Hybrid and Automatic modes check the local library before starting a new analysis. Identical bytes reuse compatible results, even with a new filename. Turning tracking off still allows cache reuse. Manual mode skips both. Use an original, upright clip up to 150 MiB and 45 seconds long.
+
+## Video library
+
+1. Import a swing. A successful analysis stores the filename, full-file SHA-256 fingerprint, pose samples, quality and timing metadata, engine revision and model identity. The browser computes the fingerprint before sending any video for analysis. A match fetches the observations directly. A trimmed or re-encoded clip has a different fingerprint.
+2. To reopen without selecting the source file again, enable **Keep originals on new analyses** before analyzing. This optional preference persists in this browser. A new run can store the original, including audio, using the same local request. For a previously analyzed clip, use **Video library → Save original to library**. Then choose **Open video** whenever you want to replay it. Keep your own originals and save unfinished edits before switching clips.
+3. Use **Reanalyze** to bypass the cache and replace the result. A different engine revision or installed model prompts you to reanalyze. A missing model does not prevent replay of compatible stored results. The library keeps one latest result per exact file. Videos analyzed before v0.5.25 need one new analysis to populate this library.
+4. **Video library → Manage** deletes the stored video, its analysis, or both. Deletion leaves your external files and separate archive records intact. The open tab can still hold the loaded clip until you switch clips or reload. Turning retention off leaves existing originals untouched.
+5. Manual edits, club tracking, confirmed checkpoints and target settings belong to **Practice archive → Save current session**. Save reviews separately for history. The automatic cache covers the body analysis used to recompute measurements. It does not restore a previous editing session.
+
+The library uses a separate, unencrypted `library.sqlite3` under the app data directory (Docker volume `swing-data`). It shows disk usage and limits video plus analysis payloads to 5 GiB, with a 32 MiB limit per analysis. It never evicts your originals automatically. If a save fails, review the warning, free space and try again. Practice archive JSON backups exclude the library. Stop the app and back up the whole data directory or Docker volume before removing it. Protect this directory as you would your original footage.
 
 Watch progress above the video or cancel there. If setup is incomplete, follow the model or package guidance in **Coaching review**. After fixing setup, use **Recheck pose setup** and **Analyze this clip**. A failed or cancelled job waits for an explicit retry.
 
