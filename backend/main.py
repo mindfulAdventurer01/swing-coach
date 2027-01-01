@@ -25,7 +25,7 @@ import threading
 ROOT=Path(__file__).resolve().parents[1]
 MODEL=library.model_path()
 MAX_BYTES=library.MAX_VIDEO
-VERSION="0.5.25"
+VERSION="0.6.0"
 app=FastAPI(title="Swing Coach local API",version=VERSION)
 app.add_middleware(LocalBoundary,max_body_bytes=MAX_BYTES+1024*1024)
 app.include_router(archive_router)

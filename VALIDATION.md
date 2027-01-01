@@ -1,6 +1,6 @@
 # Swing Coach validation
 
-**Application v0.5.25 · December 31, 2026 · Linux x86-64**
+**Application v0.6.0 · December 31, 2026 · Linux x86-64**
 
 This is the current verification record. Update this file in place when the application changes. Put release highlights in the [changelog](CHANGELOG.md). Git history retains earlier reports.
 
@@ -9,12 +9,11 @@ This is the current verification record. Update this file in place when the appl
 | Check | Result | Coverage |
 | --- | --- | --- |
 | Production build and static delivery | Passed | TypeScript, Vite, frontend assets and server status |
-| Automated tests | Passed | 212 frontend and 97 backend tests |
+| Automated tests | Passed | 217 frontend and 97 backend tests |
 | Data round trips | Passed | Numeric measurements and searchable practice history |
 | Pose and club evaluation | Passed | Synthetic fixtures exercise the scoring code. Real swing accuracy remains unknown. |
-| Chromium smoke test | Passed | Import, themes, navigation, drawings, session restore, exports, archive, simulated camera and recording finalization |
-| Video library | Passed | Generated video with simulated inference, real SQLite and server restart. Reopening a saved clip and importing identical bytes under another name avoided a second upload. Forced refresh and deletion were exercised. |
-| Chromium charts | Passed | Desktop and narrow layouts, rolling results and review selection |
+| Chromium smoke test | Passed | Upload, playback and automatic findings using generated video and simulated pose data. Checked widths from 320 to 1280 pixels. |
+| Local history | Passed | Real SQLite storage, no new original saved, feedback after page reload and one analysis request across a renamed reimport |
 | Docker Compose configuration | Blocked | Docker CLI unavailable on the verification host |
 
 The v0.5.21 Linux runtime check ran MediaPipe on a generated empty scene. It decoded 15 frames and reported no golfer. That check covered installation only. Real pose inference was not repeated in the current suite.
@@ -31,23 +30,25 @@ cd ..
 python scripts/verify.py
 ```
 
-For browser and Compose checks, install Playwright and Chromium and make the Docker CLI available. The chart check runs separately.
+For browser and Compose checks, install Playwright and Chromium and make the Docker CLI available.
 
 ```powershell
 python -m pip install playwright
 python -m playwright install chromium
 python scripts/verify.py --browser --docker-config
-python tests/chart_browser.py
 ```
 
 Use `SWING_CHROMIUM` to select an existing Chromium executable. Run `python scripts/check_pose_runtime.py` separately on a host with the pose model installed.
 
 The verifier exits with 0 when all requested checks pass, 1 when any check fails, or 2 when at least one check is blocked and none fail. Its local JSON report and the two generated benchmark reports are ignored by Git. Keep the synthetic inputs in `tests/fixtures/` tracked.
 
+## Studio regression tests
+
+The historical UI is excluded from normal builds. For maintenance, build it explicitly from the frontend directory with `npm run build -- --mode studio-test`. From the repository root, run `python tests/studio_browser.py` and `python tests/chart_browser.py`. Restore the shipping UI with `npm run build` in the frontend directory before starting the app.
+
 ## Remaining acceptance checks
 
-- **Windows and Docker.** Install on a clean Windows machine. Test native startup, both Compose configurations, model loading and recovery from a backed-up volume. Check Edge and Chrome playback, camera permission denial and recording with physical hardware.
-- **Timing and editing.** Compare decoded timestamps against displayed frames on upright, rotated, slow-motion and variable-rate clips. Check seeking, replay speed and loop restoration. Verify undo, saved guides and overlays survive reloads.
-- **Checkpoints and coaching.** Compare suggestions with independently labeled swings. Omit an intermediate checkpoint and verify sequence feedback skips the missing pair. Disable targets and confirm neutral measurements. Check exported reviews against the confirmed positions.
-- **Measurement quality.** Evaluate body and club tracking across views, shot lengths, lighting, occlusions and absent clubs. Measure abstention as well as error. A single uncalibrated view cannot verify true hip or shoulder rotation. See [coaching evidence](docs/COACHING_REFERENCE.md) and [reference coverage](docs/REFERENCE_COVERAGE.md).
-- **Storage and devices.** Exercise near-capacity libraries, interrupted writes, search latency and backup recovery. Confirm deletion boundaries between the library and archive. Test touch navigation, capture and playback on physical iPad and Android devices.
+- On Windows and Docker, run the model with real clips and reopen saved results after an app restart. Verify both the mounted model and the Compose model download.
+- Compare estimated positions with independently labeled full swings across camera angles, frame rates, occlusions and lighting. Check incorrect observations and missed swings. Test phone rotation and variable-rate recordings.
+- The provisional review rules use at least three samples near each relevant position. Head displacement up to 15% of setup torso length and projected torso tilt changes up to 10 degrees produce positive cues. Changes above 20% or 15 degrees prompt review. Intermediate changes are left ungraded. These cutoffs have no clinical or coaching validation.
+- Verify storage limits, interrupted writes and backup recovery. Test touch playback on physical iPad and Android devices.

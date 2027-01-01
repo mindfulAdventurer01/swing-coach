@@ -2,7 +2,12 @@
 
 See [Validation](VALIDATION.md) for the current test results and [Roadmap](ROADMAP.md) for detailed engineering history.
 
-## Unreleased
+## 0.6.0 — Simplified swing review
+
+- Choose one video to start analysis immediately and see a short list of observations next to playback.
+- Reopen feedback from History. New imports store analysis metadata only. Existing library data remains intact.
+- Hide the old studio, tools and settings from the production build. The previous README and workflow remain in Git history.
+
 
 - Consolidated validation notes, moved coaching references into `docs/`, and excluded generated verification reports from Git and Docker builds. No application or data migration is required.
 
