@@ -9,6 +9,7 @@ See [Validation](VALIDATION.md) for the current test results and [Roadmap](ROADM
 - Show available timing, head shift and torso tilt measurements below the video and in saved reviews.
 - Show separate posture and hip feedback for each swing, with projected hip shift and a filming tip when the comparison is unreliable.
 - Separate strengths, improvement opportunities and uncertain observations. Give one practice cue for the highest-priority change.
+- Add optional Ask Coach chat using local Ollama, the selected swing’s measurements and recent follow-up questions.
 - Reopen feedback from History. New imports store analysis metadata only. Existing library data remains intact.
 - Retire the old studio screens, alternate build, chart and drawing packages. Keep the measurement engine and saved data formats.
 - Keep the palette picker, putting green and unlockable 19th Hole palette on the simplified screen.

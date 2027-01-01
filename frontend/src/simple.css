@@ -59,3 +59,12 @@ progress{accent-color:var(--accent);width:100%;height:7px;margin-top:24px}
 @media(max-width:455px){
  header:has(>select):has(>button:not(.themeButton)) .logo span{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
 }
+.coachChat{margin-top:16px;border-top:1px solid var(--line);font-size:14px}
+.coachChat summary{padding:12px 0 4px;cursor:pointer;color:var(--accent);font-weight:700;font-size:16px}
+.coachChat [role=log]{max-height:32dvh;overflow:auto;overflow-wrap:anywhere;white-space:pre-wrap}
+.coachChat strong{color:var(--deep);margin-right:5px}
+.coachChat [role=log] div p+p{background:var(--soft);padding:10px;border-radius:10px;color:var(--ink)}
+.coachChat form{display:flex;gap:6px;margin-top:12px}
+.coachChat input{font:inherit;min-width:0;flex:1;color:var(--ink);border:1px solid var(--line);padding:8px;border-radius:10px}
+.coachChat button{padding:8px 12px}
+.coachChat button:disabled{opacity:.55;cursor:default}

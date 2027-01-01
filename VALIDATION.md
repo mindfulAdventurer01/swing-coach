@@ -1,6 +1,6 @@
 # Swing Coach validation
 
-**Application v0.6.0 · December 31, 2026 · Linux x86-64**
+**Application v0.6.0 · January 1, 2027 · Linux x86-64**
 
 This is the current verification record. Update this file in place when the application changes. Put release highlights in the [changelog](CHANGELOG.md). Git history retains earlier reports.
 
@@ -9,10 +9,11 @@ This is the current verification record. Update this file in place when the appl
 | Check | Result | Coverage |
 | --- | --- | --- |
 | Production build and static delivery | Passed | TypeScript, Vite, frontend assets and server status |
-| Automated tests | Passed | 226 frontend and 97 backend tests |
+| Automated tests | Passed | 226 frontend and 102 backend tests |
 | Data round trips | Passed | Numeric measurements and searchable practice history |
 | Pose and club evaluation | Passed | Synthetic fixtures exercise the scoring code. Real swing accuracy remains unknown. |
 | Chromium smoke test | Passed | Upload, playback and automatic findings using generated video and simulated pose data. Checked themes, the putting bonus, reduced motion, keyboard controls and measurement tiles at widths from 320 to 1280 pixels and after reopening history. |
+| Ask Coach | Passed with simulated replies | Browser chat, follow-up context, failed question recovery, request validation and local-only routing. Live model quality and Docker startup remain unverified. |
 | Local history | Passed | Real SQLite storage, no new original saved, feedback after page reload and one analysis request across a renamed reimport |
 | Docker Compose configuration | Blocked | Docker CLI unavailable on the verification host |
 

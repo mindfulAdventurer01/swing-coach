@@ -140,6 +140,30 @@ uvicorn.run(main.app,host="127.0.0.1",port=PORT)
                 values=metrics.locator("dd").all_text_contents()
                 assert len(values)==5 and values[4].startswith("0%") and values[2].startswith("71%") and values[3].startswith("0° → 0°")
                 assert metrics.bounding_box()["y"]>=page.locator("video").bounding_box()["y"]+page.locator("video").bounding_box()["height"]-1
+                chat_requests=[]
+                def coach(route):
+                    chat_requests.append(route.request.post_data_json)
+                    if len(chat_requests)==3:
+                        route.fulfill(status=503,json={"detail":"Local Ollama is offline."})
+                    else:
+                        route.fulfill(json={"answer":"Try one rehearsal."})
+                page.route("**/api/coach/chat",coach)
+                chat=page.get_by_label("Ask about this swing")
+                assert not chat.is_visible()
+                page.get_by_text("Ask Coach",exact=True).click()
+                for i,question in enumerate(["How was my posture?","What about my hips?","Explain the numbers"]):
+                    chat.fill(question)
+                    chat.press("Enter")
+                    if i<2:
+                        page.get_by_text("Try one rehearsal.",exact=False).nth(i).wait_for()
+                    else:
+                        page.get_by_text("Local Ollama is offline.").wait_for()
+                        assert chat.input_value()==question
+                assert "Hip shift" in chat_requests[0]["review"]
+                assert clip.name not in json.dumps(chat_requests)
+                assert chat_requests[1]["history"]==[{"question":"How was my posture?","answer":"Try one rehearsal."}]
+                assert metrics.locator("dd").all_text_contents()==values
+                page.get_by_text("Ask Coach",exact=True).click()
                 video_src=page.locator("video").get_attribute("src")
                 page.get_by_role("button",name="Themes",exact=True).click()
                 page.get_by_text("Coastal Links",exact=True).click()

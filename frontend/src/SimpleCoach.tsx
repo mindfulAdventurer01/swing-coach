@@ -1,3 +1,4 @@
+import CoachChat from './CoachChat';
 import {useEffect,useRef,useState} from 'react';
 import {swingReview,type Finding,type SwingReview,type Observations} from './findings';
 import {videoDigest} from './videoDigest';
@@ -159,6 +160,7 @@ export default function SimpleCoach(){
      <small>{saved?'Saved locally · ':''}Estimates from this camera view</small></>}
     {error&&<p role="alert">{error}</p>}
     {!status&&!url&&points.length>0&&<p>Choose the original video to watch it alongside these notes.</p>}
+    {points.length>0&&<CoachChat key={index} points={points} tiles={tiles} swing={index+1} pause={()=>player.current?.pause()}/>}
    </article>
   </section>}
  </main>;

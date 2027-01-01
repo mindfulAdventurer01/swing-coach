@@ -33,6 +33,27 @@ cd ..
 
 Use `launch-windows.bat` for subsequent starts. Rebuild the frontend after pulling changes. These are source instructions. Windows packaging is still experimental.
 
+## Ask Coach
+
+Open **Ask Coach** under the feedback for a new or saved swing. Ask a question such as “How can I check my posture on replay?” Press Enter or choose Send. Opening chat pauses playback. The chat stays available when collapsed and clears when you switch swings, change clips or reload.
+
+The local text model receives your question, the selected swing’s measurements and findings, and up to three earlier exchanges. Swing Coach excludes the video, filename and rest of your library. It does not save the chat. The model cannot inspect frames and its suggestions can be wrong. Analysis and History work without Ollama.
+
+### Docker Desktop
+
+Start the app with the optional chat service from the repository root. The second command downloads the text model once into a persistent Docker volume.
+
+```powershell
+docker compose -f compose.yaml -f compose.pose.yaml -f compose.coach.yaml up -d --build
+docker compose -f compose.yaml -f compose.pose.yaml -f compose.coach.yaml exec ollama ollama pull qwen2.5:3b
+```
+
+If you already mount the pose model through the base configuration, omit `-f compose.pose.yaml` from both commands. Keep the same project name and files for future starts. The chat service disables Ollama cloud features and has no published port. After the first download, start the existing containers offline with the same Compose files and `up -d`. If the coach reports a missing model, rerun the second command while online.
+
+### Native Windows
+
+Install [Ollama](https://ollama.com/download/windows) on the same computer as the native server. Set the user environment variable `OLLAMA_NO_CLOUD` to `1`, restart Ollama and run `ollama pull qwen2.5:3b` once. Leave Ollama running on its default loopback port 11434. No cloud account or API key is required.
+
 ## Themes
 
 Use the three color dots in the header to switch palettes. Your browser remembers the choice. For a little surprise, try a putt on the welcome screen.
