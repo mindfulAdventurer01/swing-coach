@@ -8,9 +8,8 @@ See [Validation](VALIDATION.md) for the current test results and [Roadmap](ROADM
 - Follow practice swings with one visible wrist and switch between repetitions during playback or from History.
 - Show available timing, head shift and torso tilt measurements below the video and in saved reviews.
 - Reopen feedback from History. New imports store analysis metadata only. Existing library data remains intact.
-- Hide the old studio, tools and settings from the production build. The previous README and workflow remain in Git history.
-
-
+- Retire the old studio screens, alternate build, chart and drawing packages. Keep the measurement engine and saved data formats.
+- Keep the palette picker, putting green and unlockable 19th Hole palette on the simplified screen.
 - Consolidated validation notes, moved coaching references into `docs/`, and excluded generated verification reports from Git and Docker builds. No application or data migration is required.
 
 ## 0.5.25 — Local video library

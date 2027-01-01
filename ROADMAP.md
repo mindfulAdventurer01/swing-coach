@@ -324,7 +324,7 @@ M02 and M07 now include local caching by exact video content, model and engine c
 
 ## 3.27 Current scope — December 31, 2026 (v0.6.0)
 
-The production flow is now one upload, automatic local analysis, a saved metadata entry and brief feedback alongside playback. A compact history menu restores previous findings. Earlier studio features remain disabled in production. Longer-term items below are deferred until the core experience is reliable.
+The production flow is now one upload, automatic local analysis, a saved metadata entry and brief feedback alongside playback. A compact history menu restores previous findings. The earlier studio interface has been removed. The small theme picker and putting green remain. Longer-term items below are deferred until the core experience is reliable.
 
 Next, compare the head and posture observations against independently reviewed recordings, measure how often the app abstains, and check persistence after Windows and Docker restarts. Keep the interface simple during validation.
 

@@ -1,6 +1,7 @@
 import {useEffect,useRef,useState} from 'react';
 import {swingReview,type SwingReview,type Observations} from './findings';
-import {videoDigest} from './VideoLibrary';
+import {videoDigest} from './videoDigest';
+import {PracticePin,ThemePicker,useAppearance} from './Appearance';
 import {tooLarge} from './analysisProgress';
 import './simple.css';
 
@@ -11,6 +12,7 @@ const library='/api/library';
 const retry='Couldn’t reach Swing Coach. Check that the local app is running and try again.';
 
 export default function SimpleCoach(){
+ const appearance=useAppearance();
  const input=useRef<HTMLInputElement>(null),active=useRef<Run|null>(null);
  const [entries,setEntries]=useState<Entry[]>([]);
  const [clip,setClip]=useState<File|null>(null),[url,setUrl]=useState('');
@@ -106,10 +108,11 @@ export default function SimpleCoach(){
   }
  };
  const choose=()=>input.current?.click();
- return <main className="coach" onDragOver={e=>{e.preventDefault();setDrag(true)}} onDragLeave={e=>{if(!e.currentTarget.contains(e.relatedTarget as Node|null))setDrag(false)}} onDrop={e=>{
+ return <main className="coach" data-palette={appearance.palette} onDragOver={e=>{e.preventDefault();setDrag(true)}} onDragLeave={e=>{if(!e.currentTarget.contains(e.relatedTarget as Node|null))setDrag(false)}} onDrop={e=>{
   e.preventDefault();setDrag(false);const file=e.dataTransfer.files[0];if(file)void open(file);
  }}>
-  <header><div className="logo"><svg viewBox="0 0 36 36" aria-hidden="true"><rect width="36" height="36" rx="11"/><path d="M14 26V8l13 5-13 5" stroke="white" strokeWidth="2" fill="#a8e2b3"/><ellipse cx="14" cy="26" rx="7" ry="2" fill="none" stroke="white"/></svg>Swing Coach</div>
+  <header><div className="logo"><svg viewBox="0 0 36 36" aria-hidden="true"><rect width="36" height="36" rx="11"/><path d="M14 26V8l13 5-13 5" stroke="white" strokeWidth="2" fill="var(--light)"/><ellipse cx="14" cy="26" rx="7" ry="2" fill="none" stroke="white"/></svg><span>Swing Coach</span></div>
+   <ThemePicker {...appearance}/>
    {entries.length>0&&<select aria-label="Swing history" value="" onChange={e=>{const item=entries.find(x=>x.digest===e.target.value);if(item)void open(item)}}>
     <option value="" disabled>History</option>{entries.map(item=><option key={item.digest} value={item.digest}>{item.name} · {new Date(item.updated*1000).toLocaleString()}</option>)}
    </select>}
@@ -117,9 +120,9 @@ export default function SimpleCoach(){
   </header>
   <input hidden ref={input} type="file" accept="video/*" aria-label="Choose swing video" onChange={e=>{const file=e.target.files?.[0];e.target.value='';if(file)void open(file)}}/>
   {!name?<section className={'welcome'+(drag?' drag':'')}>
-   <svg viewBox="0 0 260 108" aria-hidden="true"><ellipse cx="128" cy="84" rx="118" ry="20" fill="#d8e9da"/><path d="M12 85Q51 55 118 74T245 79Q199 103 139 91T12 85" fill="#9fceb0"/><ellipse cx="161" cy="82" rx="13" ry="3" fill="#184738"/><path d="M161 82V12" stroke="#174b38" strokeWidth="3"/><path d="M163 12q12-6 25 0t26 0v23q-12 6-26 0t-25 0" fill="#df7747"/><circle cx="84" cy="72" r="9" fill="white" stroke="#8fbaa4"/></svg>
+   <PracticePin unlock={appearance.unlock}/>
    <h1>Review your swing</h1><p>Drop in a video of your practice swings for a few coaching tips.</p>
-   <button onClick={choose}>Choose video</button><small>Analyzed on this computer · Up to 45 seconds</small>
+   <button className="upload" onClick={choose}>Choose video</button><small>Analyzed on this computer · Up to 45 seconds</small>
   </section>:<section className={'results'+(!url?' textOnly':'')}>
    {(url||tiles.length>0)&&<div className="swing">
    {url&&<video ref={player} onTimeUpdate={syncSwing} onSeeked={syncSwing} key={url} controls playsInline preload="metadata" src={url} onError={()=>{setUrl('')}}/>}

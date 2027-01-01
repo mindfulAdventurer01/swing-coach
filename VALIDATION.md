@@ -9,10 +9,10 @@ This is the current verification record. Update this file in place when the appl
 | Check | Result | Coverage |
 | --- | --- | --- |
 | Production build and static delivery | Passed | TypeScript, Vite, frontend assets and server status |
-| Automated tests | Passed | 222 frontend and 97 backend tests |
+| Automated tests | Passed | 219 frontend and 97 backend tests |
 | Data round trips | Passed | Numeric measurements and searchable practice history |
 | Pose and club evaluation | Passed | Synthetic fixtures exercise the scoring code. Real swing accuracy remains unknown. |
-| Chromium smoke test | Passed | Upload, playback and automatic findings using generated video and simulated pose data. Checked measurement tiles at widths from 320 to 1280 pixels and after reopening history. |
+| Chromium smoke test | Passed | Upload, playback and automatic findings using generated video and simulated pose data. Checked themes, the putting bonus, reduced motion, keyboard controls and measurement tiles at widths from 320 to 1280 pixels and after reopening history. |
 | Local history | Passed | Real SQLite storage, no new original saved, feedback after page reload and one analysis request across a renamed reimport |
 | Docker Compose configuration | Blocked | Docker CLI unavailable on the verification host |
 
@@ -41,10 +41,6 @@ python scripts/verify.py --browser --docker-config
 Use `SWING_CHROMIUM` to select an existing Chromium executable. Run `python scripts/check_pose_runtime.py` separately on a host with the pose model installed.
 
 The verifier exits with 0 when all requested checks pass, 1 when any check fails, or 2 when at least one check is blocked and none fail. Its local JSON report and the two generated benchmark reports are ignored by Git. Keep the synthetic inputs in `tests/fixtures/` tracked.
-
-## Studio regression tests
-
-The historical UI is excluded from normal builds. For maintenance, build it explicitly from the frontend directory with `npm run build -- --mode studio-test`. From the repository root, run `python tests/studio_browser.py` and `python tests/chart_browser.py`. Restore the shipping UI with `npm run build` in the frontend directory before starting the app.
 
 ## Remaining acceptance checks
 

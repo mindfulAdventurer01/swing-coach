@@ -33,6 +33,10 @@ cd ..
 
 Use `launch-windows.bat` for subsequent starts. Rebuild the frontend after pulling changes. These are source instructions. Windows packaging is still experimental.
 
+## Themes
+
+Use the three color dots in the header to switch palettes. Your browser remembers the choice. For a little surprise, try a putt on the welcome screen.
+
 ## Reviewing practice swings
 
 When the app detects multiple repetitions, a single selector appears beside the feedback. Choose a swing to jump to it, or scrub the video to update the measurements. History can also show each repetition without the original video.

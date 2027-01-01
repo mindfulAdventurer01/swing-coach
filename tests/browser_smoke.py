@@ -18,6 +18,50 @@ from urllib.request import urlopen
 ROOT=Path(__file__).resolve().parents[1]
 
 
+def check_appearance(browser, url):
+    page = browser.new_page(reduced_motion="reduce")
+    page.set_default_timeout(6000)
+    page.goto(url)
+    app = page.locator(".coach")
+    picker = page.get_by_role("button", name="Themes", exact=True)
+    dialog = page.get_by_role("dialog", name="Choose a theme")
+    assert app.get_attribute("data-palette") == "fairway"
+    picker.click()
+    assert dialog.locator("[data-palette]").count() == 5
+    page.keyboard.press("Escape")
+    assert picker.evaluate("e=>document.activeElement===e")
+    page.get_by_role("button", name="Putt on the practice green").click()
+    assert "19th Hole" in page.locator(".practicePin").inner_text()
+    assert page.locator(".puttBall").evaluate("e=>getComputedStyle(e).animationName") == "none"
+    picker.click()
+    colors = set()
+    for palette in ("fairway","coast","heather","azalea","slate","nineteen"):
+        card = dialog.locator(f'button[data-palette="{palette}"]')
+        card.click()
+        assert card.get_attribute("aria-pressed") == "true"
+        assert app.get_attribute("data-palette") == palette
+        colors.add(page.locator(".welcome .upload").evaluate("e=>getComputedStyle(e).backgroundColor"))
+    assert len(colors) == 6
+    dialog.get_by_text("Done", exact=True).click()
+    page.reload()
+    assert app.get_attribute("data-palette") == "nineteen"
+    for width in (1101,901,780,390,320):
+        page.set_viewport_size({"width":width,"height":720})
+        picker.click()
+        assert dialog.locator('button[aria-pressed="true"]').evaluate("e=>e===document.activeElement")
+        assert page.evaluate("document.body.scrollWidth<=innerWidth")
+        assert dialog.evaluate("e=>e.scrollWidth<=e.clientWidth")
+        assert dialog.locator("[data-palette]").count() == 6
+        page.keyboard.press("Escape")
+    picker.click()
+    dialog.get_by_text("Restore green").click()
+    assert app.get_attribute("data-palette") == "fairway"
+    page.evaluate("localStorage.setItem('swing-coach-appearance-v1','broken')")
+    page.reload()
+    assert app.get_attribute("data-palette") == "fairway"
+    page.close()
+
+
 def main():
     try:
         from playwright.sync_api import sync_playwright
@@ -68,13 +112,15 @@ uvicorn.run(main.app,host="127.0.0.1",port=PORT)
                             if response.status==200:break
                     except OSError:time.sleep(.1)
                 else:raise RuntimeError("Local app did not start.")
+                check_appearance(browser,url)
                 page=browser.new_page(viewport={"width":1280,"height":800})
                 page.set_default_timeout(9000)
                 errors=[];uploads=[]
                 page.on("pageerror",lambda e:errors.append(str(e)))
                 page.on("request",lambda r:uploads.append(r.url) if r.method=="POST" and "/api/analyze?" in r.url else None)
                 page.goto(url)
-                assert page.get_by_role("button").all_text_contents()==["Choose video"]
+                assert page.get_by_role("button",name="Choose video",exact=True).is_visible()
+                assert page.get_by_role("button").count()==3
                 assert page.get_by_role("navigation").count()==0
                 assert page.locator("select").count()==0
                 upload=page.locator("input[type=file]")
@@ -89,6 +135,12 @@ uvicorn.run(main.app,host="127.0.0.1",port=PORT)
                 values=metrics.locator("dd").all_text_contents()
                 assert len(values)==4 and values[2].startswith("71%") and values[3].startswith("0° → 0°")
                 assert metrics.bounding_box()["y"]>=page.locator("video").bounding_box()["y"]+page.locator("video").bounding_box()["height"]-1
+                video_src=page.locator("video").get_attribute("src")
+                page.get_by_role("button",name="Themes",exact=True).click()
+                page.get_by_text("Coastal Links",exact=True).click()
+                page.keyboard.press("Escape")
+                assert page.locator("video").get_attribute("src")==video_src
+                assert metrics.locator("dd").all_text_contents()==values
                 assert page.locator("input:visible").count()==0
                 assert len(uploads)==1
                 menu=page.get_by_label("Swing history")
