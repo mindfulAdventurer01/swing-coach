@@ -22,7 +22,6 @@ COPY download_model.py /opt/swing/download_model.py
 RUN if [ "$INCLUDE_MODEL" = "1" ]; then \
     python /opt/swing/download_model.py && \
     python -c "import av, mediapipe as mp; from mediapipe.tasks.python import BaseOptions, vision; opt=vision.PoseLandmarkerOptions(base_options=BaseOptions(model_asset_path='/opt/swing/models/pose_landmarker_full.task')); vision.PoseLandmarker.create_from_options(opt).close()"; fi
-COPY licenses/ licenses/
 COPY --from=frontend /app/frontend/dist frontend/dist
 RUN mkdir /app/data && chown swing:swing /app/data
 ENV HOME=/home/swing SWING_DATA_DIR=/app/data

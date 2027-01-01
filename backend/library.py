@@ -74,6 +74,8 @@ def clip_name(name):
 
 def check_space(db, size, replacing=0):
     used = db.execute("SELECT sum(ifnull(length(result),0)+ifnull(length(video),0)) FROM clips").fetchone()[0] or 0
+    if db.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='swing_reports'").fetchone():
+        used += db.execute("SELECT coalesce(sum(length(payload)),0) FROM swing_reports").fetchone()[0]
     if used + size - replacing > MAX_LIBRARY:
         raise HTTPException(507, "Library limit reached. Remove saved videos or analyses to free space.")
 

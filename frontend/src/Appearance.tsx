@@ -33,11 +33,11 @@ export function useAppearance(){
 export function ThemePicker({palette,bonus,choose,temporary}:ReturnType<typeof useAppearance>){
  const dialog=useRef<HTMLDialogElement>(null);
  return <>
-  <button type="button" className="themeButton secondary" aria-haspopup="dialog" onClick={()=>{
+  <button type="button" className="themeButton" aria-label="Themes" title="Themes" aria-haspopup="dialog" onClick={()=>{
    dialog.current?.showModal();
    dialog.current?.querySelector<HTMLButtonElement>('button[aria-pressed="true"]')?.focus();
   }}>
-   <span className="swatches" aria-hidden="true"><i/><i/><i/></span>Themes
+   <span className="swatches" aria-hidden="true"><i/><i/><i/></span>
   </button>
   <dialog className="themeDialog" ref={dialog} aria-labelledby="appearance-title" onClick={e=>{if(e.target===e.currentTarget)dialog.current?.close()}}>
    <div className="paletteSheet">
@@ -52,7 +52,7 @@ export function ThemePicker({palette,bonus,choose,temporary}:ReturnType<typeof u
       </button>)}
     </div>
     <div className="paletteActions"><button className="textbtn" onClick={()=>choose('fairway')}>Restore green</button>
-    <button className="primary" onClick={()=>dialog.current?.close()}>Done</button></div>
+    <button onClick={()=>dialog.current?.close()}>Done</button></div>
    </div>
   </dialog>
  </>;
@@ -65,11 +65,11 @@ export function PracticePin({unlock}:{unlock:()=>void}){
   <svg viewBox="0 0 156 80" aria-hidden="true">
    <path fill="currentColor" opacity=".16" d="M10 55Q19 38 50 43T91 40Q127 28 146 48Q165 70 101 72T25 71Q4 68 10 55"/>
    <ellipse cx="101" cy="53" rx="10" ry="3" fill="#091a20"/>
-   <path d="M101 53V6" stroke="white" strokeWidth="2" strokeLinecap="round"/>
+   <path d="M101 53V6" stroke="var(--deep)" strokeWidth="2" strokeLinecap="round"/>
    <path d="M102 7Q114 3 121 7T141 7V27Q129 31 121 27T102 27Z" fill="currentColor"/>
-   <text x="119" y="21" textAnchor="middle" fontSize="12" fontWeight="800" fill="#14212e">{holed?'19':'18'}</text>
+   <text x="119" y="21" textAnchor="middle" fontSize="12" fontWeight="800" fill="white">{holed?'19':'18'}</text>
    <path d="M38 60Q62 48 88 53" fill="none" stroke="currentColor" strokeDasharray="2 5"/>
-   <circle className="puttBall" cx="29" cy="59" r="5" fill="white"/>
+   <circle className="puttBall" cx="29" cy="59" r="5" fill="white" stroke="currentColor"/>
   </svg>
   <span role="status">{holed?'19th Hole unlocked in Themes':''}</span>
  </button>;

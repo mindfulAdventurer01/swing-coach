@@ -67,3 +67,30 @@ test('known rotated or non-square-pixel coded geometry is unsafe for raw body ov
  assert.equal(poseGeometryCompatible({...index,sample_aspect_ratio:'2:1'},1920/1080),false);
  assert.equal(poseGeometryCompatible(index,1),false);
 });
+
+import {atTime,degrees,shift} from './.test/sketch.js';
+test('drawing visibility follows the actual frame interval, with a nominal fallback',()=>{
+ const mark={scope:'frame',time:.045};
+ assert.ok(atTime(mark,.089,index));
+ assert.ok(!atTime(mark,.09,index));
+ assert.ok(atTime(mark,.055,null));
+ assert.ok(!atTime(mark,.075,null));
+});
+test('swing guides include setup and stop at the following swing',()=>{
+ const mark={scope:'swing',start:.3,end:1.6};
+ assert.ok(!atTime(mark,.299,null));
+ assert.ok(atTime(mark,.3,null));
+ assert.ok(!atTime(mark,1.6,null));
+ assert.ok(atTime({scope:'video'},2,index));
+});
+test('whole-shape drag clamps at video edges without distorting the mark',()=>{
+ const points=[{x:.25,y:.125},{x:.75,y:.5}];
+ assert.deepEqual(shift(points,{x:.5,y:.5},{x:0,y:1}),[{x:0,y:.625},{x:.5,y:1}]);
+ assert.equal(points[0].x,.25);
+});
+test('projected angles use visible pixel distances and reject collapsed rays',()=>{
+ const origin={x:0,y:0},axis={x:100,y:0};
+ assert.equal(degrees([axis,origin,{x:100,y:100}]),'45.0°');
+ assert.equal(degrees([axis,origin,{x:-100,y:100}]),'135.0°');
+ assert.equal(degrees([axis,origin,origin]),'—');
+});

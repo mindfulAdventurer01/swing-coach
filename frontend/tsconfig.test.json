@@ -9,29 +9,5 @@
     "rootDir": "src",
     "skipLibCheck": true
   },
-  "include": [
-    "src/coaching.ts",
-    "src/checkpoints.ts","src/CheckpointBenchmark.tsx","src/BenchmarkSet.tsx",
-    "src/review.ts",
-    "src/feedbackTimeline.ts",
-    "src/coachingReport.ts","src/SequencePanel.tsx","src/coachReplay.ts",
-    "src/practiceFocus.ts","src/HistoryPanel.tsx","src/PracticeFocusPanel.tsx",
-    "src/cameraRecording.ts",
-    "src/alignment.ts",
-    "src/clubTrack.ts",
-    "src/clubDetect.ts",
-    "src/referenceProfiles.ts",
-    "src/personalReference.ts",
-    "src/scenarioCatalog.ts",
-    "src/positions.ts",
-    "src/coachCues.ts",
-    "src/videoTime.ts",
-    "src/videoGeometry.ts",
-    "src/annotations.ts",
-    "src/session.ts",
-    "src/archive.ts","src/consistency.ts","src/ConsistencyPanel.tsx",
-    "src/analysisProgress.ts",
-    "src/poseEvidence.ts",
-    "src/comparison.ts","src/movie.ts"
-  ]
+  "include": ["src/*.ts"]
 }

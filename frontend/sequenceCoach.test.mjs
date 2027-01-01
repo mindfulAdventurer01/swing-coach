@@ -1,12 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {createElement} from 'react';
-import {renderToStaticMarkup} from 'react-dom/server';
 import {defaultProfile,bandDistance} from './.test/coaching.js';
 import {checkpointsReviewed} from './.test/review.js';
 import {sequenceCoach} from './.test/sequenceCoach.js';
 import {formatReviewReport} from './.test/coachingReport.js';
-import SequencePanel from './.test/SequencePanel.js';
 import {drillFor} from './.test/coachCues.js';
 import {metricEvidence} from './.test/poseEvidence.js';
 const point=(x,y)=>({x,y,confidence:1});
@@ -55,11 +52,10 @@ test('units and near-boundary wording remain explicit',()=>{
  assert.equal(bandDistance(45,40,5,false),'');
  assert.match(bandDistance(45.00001,40,5,false),/Less than/);
 });
-test('rendered sequence and export include positions, time, evidence, retest and direction',()=>{
- const r=swing(),result=sequenceCoach(r,evidence,index);
- const html=renderToStaticMarkup(createElement(SequencePanel,{result,profile:r.profile,disabled:false,hasFocus:false,onFocus:()=>{},onJump:()=>{}}));
+test('sequence export includes positions, time, evidence, retest and direction',()=>{
+ const r=swing();
  const md=formatReviewReport(r,'today',evidence,index);
- for(const value of [html,md])for(const word of ['P6','P7','0.750 s','manual placement','15° above','Retest P7'])assert.ok(value.includes(word),word);
+ for(const word of ['P6','P7','0.750 s','manual placement','15° above','Retest P7'])assert.ok(md.includes(word),word);
 });
 test('release, stance of torso and camera-aware travel rehearsals preserve shot context',()=>{
  const p={...defaultProfile(),club:'Sand wedge',shot:'Half swing'};
@@ -123,12 +119,10 @@ test('rehearsals respect the phase and metric',()=>{
  assert.ok(drill.title.includes(word));assert.ok(drill.steps[0].includes('wrist'));assert.ok(drill.retest.includes(pos));
  }
 });
-test('all phases appear in the selector and exported review',()=>{
- const r=completeSwing(),result=sequenceCoach(r,evidence);
- const html=renderToStaticMarkup(createElement(SequencePanel,{result,profile:r.profile,onReplay:()=>{}}));
+test('all phases appear in the exported review',()=>{
+ const r=completeSwing();
  const report=formatReviewReport(r,'today',evidence);
  for(const name of ['Takeaway','Backswing','Downswing','Follow-through']){
-  assert.ok(html.includes('value="'+name+'"'));assert.ok(report.includes('### '+name+' ·'));
+  assert.ok(report.includes('### '+name+' ·'));
  }
- assert.match(html,/¼ speed/);
 });

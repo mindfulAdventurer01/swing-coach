@@ -31,9 +31,6 @@ test('saved practice focus preserves the selected drill pattern and rejects unkn
 
 import {attempts,distanceChange,progress,progressText,maxAttempts} from './.test/practiceFocus.js';
 import {evaluate} from './.test/coaching.js';
-import {createElement} from 'react';
-import {renderToStaticMarkup} from 'react-dom/server';
-import PracticeFocusPanel from './.test/PracticeFocusPanel.js';
 const begin=()=>rehearseFocus(task(),'slow swings');
 const add=(t,i,state='good',shot)=>completeFocus(t,retest(state),{name:i+'.mp4',size:200},'swing '+i,'today',shot);
 test('subsequent retests retain all previous attempts and notes after reload',()=>{
@@ -86,11 +83,6 @@ test('invalid shot data and corrupt imported history are rejected',()=>{
  const t=add(add(begin(),1),2);t.previous[0].observation.target='other';
  assert.equal(parsePracticeFocus(JSON.stringify(t)),null);
  assert.equal(add(begin(),1,'unknown'),null);
-});
-test('panel shows a completed result and the next eligible recording together',()=>{
- const t=add(begin(),1);
- const html=renderToStaticMarkup(createElement(PracticeFocusPanel,{task:t,current:retest(),clip:nextClip,onChange:()=>true,onClear:()=>{}}));
- for(const word of ['1 of 20','Export progress','Target carry','Actual carry','Save retest result'])assert.ok(html.includes(word),word);
 });
 
 import {commitFocus,focusTrend,readFocusHistory} from './.test/focusHistory.js';

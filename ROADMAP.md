@@ -1,6 +1,6 @@
 # Swing Coach — Complete Development Roadmap
 
-**Roadmap revision:** 2.16 | **Prepared:** December 31, 2026 | **Current software baseline:** v0.5.25 engineering increment<br>
+**Roadmap revision:** 2.17 | **Prepared:** December 31, 2026 | **Current software baseline:** v0.6.0 simplified review<br>
 **Product owner:** User | **Engineering approach:** Windows-first, local-first, coaching-first  
 **Live status:** [Swing Coach Development Tracker](https://chatgpt.com/space/page_4bd5a55b8f4c8191a12a58e57f4a2374)  
 **Purpose:** The long-term implementation plan, beyond v1.0, for every agreed objective. This is a proposed sequence and acceptance plan, not a statement that future features are complete.
@@ -321,6 +321,12 @@ Five palettes are available from the header with a bonus palette on the practice
 ## 3.26 Active execution record — December 31, 2026 (v0.5.25, local video library)
 
 M02 and M07 now include local caching by exact video content, model and engine compatibility checks, opt-in original retention, storage usage, independent deletion and explicit reanalysis. Manual session snapshots and graded reviews stay separate. A generated clip and simulated pose worker exercised the real browser, local server restart, SQLite persistence and renamed video reuse without another upload. Native Windows and Docker volume recovery still need hardware validation.
+
+## 3.27 Current scope — December 31, 2026 (v0.6.0)
+
+The production flow is now one upload, automatic local analysis, a saved metadata entry and brief feedback alongside playback. A compact history menu restores previous findings. The earlier studio interface has been removed. The small theme picker and putting green remain. Longer-term items below are deferred until the core experience is reliable.
+
+Next, compare the head and posture observations against independently reviewed recordings, measure how often the app abstains, and check persistence after Windows and Docker restarts. Keep the interface simple during validation.
 
 ## 4. Release roadmap at a glance
 

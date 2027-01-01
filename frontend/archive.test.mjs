@@ -122,16 +122,7 @@ test('tighter later spread can coincide with fewer on target',()=>{
  assert.match(consistencyCsv(result),/earlier/);assert.match(consistencyCsv(result),/later/);
  h[3].created=h[2].created;assert.equal(consistency(a,h).rows[0].split,null);
 });
-import {createElement} from 'react';
-import {renderToStaticMarkup} from 'react-dom/server';
-import ConsistencyPanel from './.test/ConsistencyPanel.js';
 import {checkpointsReviewed} from './.test/review.js';
-test('render comparison and feedback when spread narrows away from target',()=>{
- const h=[40,45,50,62,62,62].map((x,i)=>measured(i,x,i<3?'good':'bad'));
- const render=history=>renderToStaticMarkup(createElement(ConsistencyPanel,{scope:'test',result:consistency(a,history),onReview:()=>{}}));
- assert.match(render(h),/fewer met the target/);assert.match(render(h),/3 \/ 3/);assert.match(render(h),/0 \/ 3/);
- assert.match(render(h.slice(0,2)),/three comparable clips/);
-});
 test('app-generated checkpoint reviews populate timing and shaft measurements without grading',()=>{
  const h=[0,1,2].map(i=>{
   const r=measured(i,30);r.profile=defaultProfile();

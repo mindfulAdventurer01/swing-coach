@@ -1,6 +1,9 @@
 """Local API. Decode from temporary files. Original retention requires explicit opt-in."""
 import hashlib
 from . import library
+from . import reports
+from . import online
+from .coach_chat import router as coach_router
 import importlib.util
 import json
 import os
@@ -25,11 +28,14 @@ import threading
 ROOT=Path(__file__).resolve().parents[1]
 MODEL=library.model_path()
 MAX_BYTES=library.MAX_VIDEO
-VERSION="0.5.25"
-app=FastAPI(title="Swing Coach local API",version=VERSION)
+VERSION="0.6.0"
+app=FastAPI(lifespan=reports.lifespan,title="Swing Coach local API",version=VERSION)
 app.add_middleware(LocalBoundary,max_body_bytes=MAX_BYTES+1024*1024)
 app.include_router(archive_router)
 app.include_router(library.router)
+app.include_router(coach_router)
+app.include_router(reports.router)
+app.include_router(online.router)
 JOBS=JobRegistry()
 CAPTURE_LOCK=threading.BoundedSemaphore(1)
 RECORDING_LOCK=threading.BoundedSemaphore(1)
