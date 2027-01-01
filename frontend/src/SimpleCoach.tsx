@@ -138,7 +138,7 @@ export default function SimpleCoach(){
      {reps.map((rep,i)=><option key={i} value={i}>Swing {i+1} of {reps.length} · {rep.seek.toFixed(1)} s</option>)}
     </select>}
     {status&&<progress aria-label="Analyzing swing"/>}
-    {points.length>0&&<><ul>{points.map(p=><li key={p.text} className={p.kind}><strong>{labels[p.kind]}</strong>{p.text}</li>)}</ul>
+    {points.length>0&&<><ul>{points.map(p=><li key={p.text} className={p.kind}><strong>{p.label?<><span>{p.label}</span>{p.kind==='keep'?' · Steady':p.kind==='review'?' · Review':''}</>:labels[p.kind]}</strong>{p.text}</li>)}</ul>
      <small>{saved?'Saved locally · ':''}Estimates from this camera view</small></>}
     {error&&<p role="alert">{error}</p>}
     {!status&&!url&&points.length>0&&<p>Choose the original video to watch it alongside these notes.</p>}

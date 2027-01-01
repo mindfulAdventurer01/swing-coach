@@ -1,4 +1,5 @@
-import {midpoint,verticalAngle,type Frame} from './coaching.js';
+import {medianAt,posture,torso,hipFeedback} from './posture.js';
+import {midpoint,type Frame} from './coaching.js';
 import type {Finding} from './findings.js';
 
 // Only pass confidence-filtered frames. A high hand interval bracketed by low
@@ -54,9 +55,8 @@ export function practiceReview(frames:Frame[],swings:PracticeSwing[],aspect:numb
   const angles:number[]=[];
   for(const {t,pose:p} of frames){
    if(t<s.high||t>s.lastHigh)continue;
-   const shoulders=midpoint(p.left_shoulder,p.right_shoulder);
-   const hips=midpoint(p.left_hip,p.right_hip);
-   if(shoulders&&hips&&hips.y-shoulders.y>=.06)angles.push(verticalAngle(shoulders,hips,aspect));
+   const angle=torso(p,aspect)?.tilt;
+   if(angle!==undefined)angles.push(angle);
   }
   if(angles.length>=3){
    angles.sort((a,b)=>a-b);
@@ -64,7 +64,8 @@ export function practiceReview(frames:Frame[],swings:PracticeSwing[],aspect:numb
   }
   const longest=durations.indexOf(sorted.at(-1)!);
   const contrast=swings.length>=3&&durations[longest]-typical>.25;
-  const points:Finding[]=[{kind:'observed',text:'Your hands rose to shoulder level and returned near hip height.'}];
+  const tiltAt=(t:number)=>medianAt(frames,t,p=>torso(p,aspect)?.tilt);
+  const points:Finding[]=[posture(tiltAt(s.rise),tiltAt(s.returnTime),true),hipFeedback(frames,aspect,s.rise,s.returnTime,tiles)];
   if(contrast){
    const ref=i===longest?durations.findIndex(d=>d<=typical):longest;
    points.push({kind:'focus',text:'Compare swings '+(Math.min(ref,i)+1)+' and '+(Math.max(ref,i)+1)+

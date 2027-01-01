@@ -7,6 +7,7 @@ See [Validation](VALIDATION.md) for the current test results and [Roadmap](ROADM
 - Choose one video to start analysis immediately and see a short list of observations next to playback.
 - Follow practice swings with one visible wrist and switch between repetitions during playback or from History.
 - Show available timing, head shift and torso tilt measurements below the video and in saved reviews.
+- Show separate posture and hip feedback for each swing, with projected hip shift and a filming tip when the comparison is unreliable.
 - Reopen feedback from History. New imports store analysis metadata only. Existing library data remains intact.
 - Retire the old studio screens, alternate build, chart and drawing packages. Keep the measurement engine and saved data formats.
 - Keep the palette picker, putting green and unlockable 19th Hole palette on the simplified screen.

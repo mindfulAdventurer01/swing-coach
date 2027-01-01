@@ -49,7 +49,11 @@ For a single swing with reliable setup and return estimates, the first two tiles
 
 ## What the bullets mean
 
-The app estimates the top of the backswing and the return of the hands toward setup height. It compares head position and upper-body angle with your own setup across several frames. A visible change can be worth reviewing. It does not establish a swing fault. These two camera-view estimates cannot confirm ball contact, club position or true hip and shoulder rotation.
+**Posture** compares torso tilt from vertical. **Hips** compares the midpoint of your hips in the image. The hip shift tile expresses the distance between positions as a percentage of the starting torso length. Keep the camera still.
+
+For a single swing with a clear setup, the comparison runs from setup to hand return. For rehearsals, it compares the two times your hands pass near hip height. The separate torso tile for rehearsals describes the high-hand position.
+
+**Steady** means the positions looked similar. **Review** means a larger change is worth replaying. Intermediate changes get a description without a grade. These estimates cannot establish a swing fault, weight transfer, ball contact, or true hip and shoulder rotation.
 
 An unclear recording gets a short filming tip. The app does not assign a score or assume a club. See [testing and limitations](VALIDATION.md).
 
