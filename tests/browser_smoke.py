@@ -128,7 +128,11 @@ uvicorn.run(main.app,host="127.0.0.1",port=PORT)
                 page.get_by_text("Next swing",exact=True).wait_for()
                 assert page.get_by_text("Posture",exact=True).is_visible()
                 assert page.get_by_text("Hips",exact=True).is_visible()
-                assert page.get_by_text("Watch for",exact=True).is_visible()
+                assert page.get_by_role("heading",name="What went well").is_visible()
+                assert page.get_by_role("heading",name="What to improve").is_visible()
+                assert page.locator(".keep strong").all_text_contents()==["Posture","Hips"]
+                assert page.locator(".review strong").all_text_contents()==["Head"]
+                assert "shorter backswing" in page.locator(".focus").inner_text()
                 assert page.locator("li").count()==4
                 assert page.locator("video[controls]").is_visible()
                 page.wait_for_function("document.querySelector('video')?.readyState>=2")

@@ -53,7 +53,7 @@ For a single swing with reliable setup and return estimates, the first two tiles
 
 For a single swing with a clear setup, the comparison runs from setup to hand return. For rehearsals, it compares the two times your hands pass near hip height. The separate torso tile for rehearsals describes the high-hand position.
 
-**Steady** means the positions looked similar. **Review** means a larger change is worth replaying. Intermediate changes get a description without a grade. These estimates cannot establish a swing fault, weight transfer, ball contact, or true hip and shoulder rotation.
+**What went well** lists positions you repeated closely. **What to improve** highlights larger changes to review. **Worth checking** covers borderline measurements or missing evidence. **Next swing** gives one practice cue, prioritizing posture, then hips, then head movement before general timing comparisons. These estimates cannot establish a swing fault, weight transfer, ball contact, or true hip and shoulder rotation.
 
 An unclear recording gets a short filming tip. The app does not assign a score or assume a club. See [testing and limitations](VALIDATION.md).
 

@@ -1,5 +1,5 @@
 import {useEffect,useRef,useState} from 'react';
-import {swingReview,type SwingReview,type Observations} from './findings';
+import {swingReview,type Finding,type SwingReview,type Observations} from './findings';
 import {videoDigest} from './videoDigest';
 import {PracticePin,ThemePicker,useAppearance} from './Appearance';
 import {tooLarge} from './analysisProgress';
@@ -7,7 +7,24 @@ import './simple.css';
 
 type Entry={digest:string;name:string;updated:number;current:boolean;analysisBytes:number;videoBytes:number;mime:string|null};
 type Run={controller:AbortController;job?:string};
-const labels={observed:'Movement',keep:'Keep doing',review:'Watch for',focus:'Next swing',note:'Try this'};
+const groups=[
+ ['keep','What went well'],['review','What to improve'],['observed','Worth checking'],
+ ['focus','Next swing'],['note','Filming tip']
+] as const;
+
+function Feedback({points}:{points:Finding[]}){
+ const allGood=points.some(p=>p.kind==='keep')&&points.every(p=>p.kind==='keep'||p.kind==='focus');
+ return <div className="feedback">{groups.map(([kind,title])=>{
+  const items=points.filter(p=>p.kind===kind);
+  if(!items.length&&!(kind==='review'&&allGood))return null;
+  return <section key={kind} className={items.length?kind:'clear'}>
+   <h2>{title}</h2>
+   {items.length?<ul>{items.map(p=><li key={p.label??p.text}>
+    {p.label&&<><strong>{p.label}</strong> — </>}{p.text}
+   </li>)}</ul>:<p>No clear issue in the movements measured here.</p>}
+  </section>;
+ })}</div>;
+}
 const library='/api/library';
 const retry='Couldn’t reach Swing Coach. Check that the local app is running and try again.';
 
@@ -138,7 +155,7 @@ export default function SimpleCoach(){
      {reps.map((rep,i)=><option key={i} value={i}>Swing {i+1} of {reps.length} · {rep.seek.toFixed(1)} s</option>)}
     </select>}
     {status&&<progress aria-label="Analyzing swing"/>}
-    {points.length>0&&<><ul>{points.map(p=><li key={p.text} className={p.kind}><strong>{p.label?<><span>{p.label}</span>{p.kind==='keep'?' · Steady':p.kind==='review'?' · Review':''}</>:labels[p.kind]}</strong>{p.text}</li>)}</ul>
+    {points.length>0&&<><Feedback points={points}/>
      <small>{saved?'Saved locally · ':''}Estimates from this camera view</small></>}
     {error&&<p role="alert">{error}</p>}
     {!status&&!url&&points.length>0&&<p>Choose the original video to watch it alongside these notes.</p>}

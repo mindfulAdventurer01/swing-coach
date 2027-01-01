@@ -25,7 +25,9 @@ export function posture(before:number|undefined,after:number|undefined,practice=
  const from=practice?'as your hands rose past hip height':'at setup';
  const numbers=Math.round(before)+'° '+from+' and '+Math.round(after)+'° on return.';
  const close=Math.abs(delta)<=10;
- const description=close?'Your torso returned to a similar angle':delta<0?'You looked more upright on return':'Your torso tilted farther from vertical on return';
+ const degrees=Math.abs(Math.round(after)-Math.round(before));
+ const description=close?'Your torso returned to a similar angle':delta<0?
+  'You came back '+degrees+'° more upright':'Your torso tilted '+degrees+'° farther from vertical';
  // Flag visible changes only. A rehearsal has no confirmed address.
  const kind=close?'keep':Math.abs(delta)>15?'review':'observed';
  return {label,kind,text:description+'. Tilt from vertical was '+numbers};
@@ -46,7 +48,17 @@ export function hipFeedback(frames:Frame[],aspect:number,start:number,end:number
  if(shift===undefined)return {label,kind:'observed',text:'I couldn’t compare hip position. Keep both hips in view through the return.'};
  const pct=Math.round(shift*100);
  tiles.push({label:'Hip shift',value:pct+'%',detail:'At return, % of starting torso length'});
- if(pct<=15)return {label,kind:'keep',text:'Your hip center returned close to its starting position in this view.'};
- if(pct>20)return {label,kind:'review',text:'Your hip center shifted noticeably. Replay the return to check whether that movement was intentional.'};
+ if(pct<=15)return {label,kind:'keep',text:'Your hips returned close to their starting position, with a shift of '+pct+'% of your torso length.'};
+ if(pct>20)return {label,kind:'review',text:'Your hip center was farther from its starting position on return. The shift measured '+pct+'% of your torso length.'};
  return {label,kind:'observed',text:'Your hip center shifted by '+pct+'% of your torso length on return. Compare with another swing from this angle.'};
+}
+
+// Give one specific rehearsal, even if several changes crossed the review bands.
+export function practiceCue(points:Finding[]):string|undefined{
+ const priority=points.find(p=>p.kind==='review');
+ switch(priority?.label){
+  case 'Posture':return 'Make a slow rehearsal. Pause with your hands near hip height on the way up and down. Compare your chest angle at both stops.';
+  case 'Hips':return 'Film a half swing with a fixed camera. Compare your belt line at the two hand passes while allowing your hips to turn.';
+  case 'Head':return 'Try a shorter backswing. Check whether your head finishes closer to its starting position at the top.';
+ }
 }

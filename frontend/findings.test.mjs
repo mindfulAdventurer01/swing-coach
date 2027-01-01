@@ -148,3 +148,28 @@ test('hip comparison abstains without enough reliable bilateral samples',async()
  assert.match(point.text,/couldn’t compare/);
  assert.deepEqual(tiles,[]);
 });
+
+test('a correction takes priority over general practice timing',()=>{
+ const data=practice(3);
+ for(const f of data.frames.slice(29,37)){
+  f.pose.left_shoulder.x+=.12;
+  f.pose.right_shoulder.x+=.12;
+ }
+ const {reps}=swingReview(data);
+ assert.equal(reps[0].points[0].kind,'review');
+ assert.match(reps[0].points.at(-1).text,/chest angle/);
+ assert.equal(reps[0].points.filter(p=>p.kind==='focus').length,1);
+ assert.equal(reps[1].points[0].kind,'keep');
+});
+
+test('a hip-only change gives a specific cue without claiming rotation',()=>{
+ const data=practice();
+ for(const f of data.frames.slice(29)){
+  for(const joint of ['left_hip','right_hip','left_shoulder','right_shoulder'])f.pose[joint].x+=.06;
+ }
+ const points=findings(data);
+ assert.equal(points[0].kind,'keep');
+ assert.equal(points[1].kind,'review');
+ assert.match(points[1].text,/36%/);
+ assert.match(points.at(-1).text,/belt line/);
+});

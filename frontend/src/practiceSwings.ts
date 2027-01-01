@@ -1,4 +1,4 @@
-import {medianAt,posture,torso,hipFeedback} from './posture.js';
+import {medianAt,posture,torso,hipFeedback,practiceCue} from './posture.js';
 import {midpoint,type Frame} from './coaching.js';
 import type {Finding} from './findings.js';
 
@@ -66,12 +66,15 @@ export function practiceReview(frames:Frame[],swings:PracticeSwing[],aspect:numb
   const contrast=swings.length>=3&&durations[longest]-typical>.25;
   const tiltAt=(t:number)=>medianAt(frames,t,p=>torso(p,aspect)?.tilt);
   const points:Finding[]=[posture(tiltAt(s.rise),tiltAt(s.returnTime),true),hipFeedback(frames,aspect,s.rise,s.returnTime,tiles)];
-  if(contrast){
-   const ref=i===longest?durations.findIndex(d=>d<=typical):longest;
-   points.push({kind:'focus',text:'Compare swings '+(Math.min(ref,i)+1)+' and '+(Math.max(ref,i)+1)+
-    '. Your hands stayed high longer on swing '+(longest+1)+'. Check whether that timing was intentional.'});
+  const cue=practiceCue(points);
+  if(cue){
+   points.push({kind:'focus',text:cue});
+  }else if(contrast){
+   const ref=i===longest?durations.findIndex(d=>d<=typical):i;
+   points.push({kind:'focus',text:'Your hands stayed high for '+durations[longest].toFixed(2)+' s on swing '+(longest+1)+
+    ' versus '+durations[ref].toFixed(2)+' s on swing '+(ref+1)+'. If you wanted the same rhythm, repeat the shorter pause.'});
   }else if(swings.length>1){
-   points.push({kind:'focus',text:'Compare how long your hands stay high across repetitions filmed at the same speed.'});
+   points.push({kind:'focus',text:'Repeat the same swing length twice and compare how long your hands stay high.'});
   }
   return {points,tiles,seek:Math.max(0,s.rise-.45)};
  });

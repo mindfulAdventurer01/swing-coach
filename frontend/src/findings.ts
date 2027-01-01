@@ -1,11 +1,11 @@
 import type {Frame} from './coaching.js';
-import {torso,medianAt,posture,hipFeedback} from './posture.js';
+import {torso,medianAt,posture,hipFeedback,practiceCue} from './posture.js';
 import {proposeCheckpoints} from './checkpoints.js';
 import {auditPoseTimeline,metaFromResponse,phaseInput} from './poseEvidence.js';
 import {practiceReview,practiceSwings} from './practiceSwings.js';
 import {validateFrames} from './session.js';
 
-export type Finding={label?:'Posture'|'Hips';kind:'keep'|'review'|'focus'|'note'|'observed';text:string};
+export type Finding={label?:'Posture'|'Hips'|'Head';kind:'keep'|'review'|'focus'|'note'|'observed';text:string};
 export type Observations={frames:Frame[];width:number;height:number;timebase:string;rotation_metadata?:unknown;
  quality?:{multi_pose_frames?:number;identity_uncertain?:boolean};cached?:boolean;cache_error?:string};
 export type Tile={label:string;value:string;detail:string};
@@ -51,14 +51,12 @@ export function swingReview(data:Observations,aspect?:number,duration=45):SwingR
   :{label:'Torso tilt',value:Math.round(initialTilt)+'° → '+Math.round(lean)+'°',detail:'Setup to hand return'});
  const comparison=posture(initialTilt,lean);
  const result:Finding[]=[comparison,hipFeedback(frames,ratio,start.t,back.t,tiles)];
- let focus=comparison.kind==='review'?'Rehearse a slow downswing and compare your upper-body angle with your setup in the same camera view.':'';
  if(movement!==undefined){
-  if(movement<=.15)result.push({kind:'keep',text:'Your head stayed close to its starting position at the top of the backswing.'});
-  else if(movement>.20){
-   result.push({kind:'review',text:'Your head shifted noticeably between setup and the top of your backswing.'});
-   focus ||= 'Try a shorter backswing and see whether your head moves less. Keep the camera still for the comparison.';
-  }
+  const pct=Math.round(movement*100);
+  if(movement<=.15)result.push({label:'Head',kind:'keep',text:'Your head stayed close to its starting position at the top of the backswing.'});
+  else result.push({label:'Head',kind:movement>.20?'review':'observed',text:'At the top, your head had moved '+pct+'% of your torso length from setup.'});
  }
+ const focus=practiceCue(result);
  if(focus)result.push({kind:'focus',text:focus});
  return {points:result,tiles};
 }
