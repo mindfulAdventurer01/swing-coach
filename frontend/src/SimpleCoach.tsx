@@ -1,3 +1,4 @@
+import SketchPlayer from './SketchPlayer';
 import {modes,promptFor,reportReview,type Mode,type ReportEntry} from './reports';
 import CoachChat from './CoachChat';
 import {useEffect,useRef,useState} from 'react';
@@ -106,7 +107,7 @@ export default function SimpleCoach(){
   const current=()=>active.current===run;
   const signal=run.controller.signal;
   const step=(text:string)=>{if(current())setStatus(text)};
-  setIndex(0);setReview({points:[],tiles:[]});setError('');setSaved(false);setName(source.name);setClip(null);
+  setIndex(0);setReview({points:[],tiles:[]});setError('');setSaved(false);setName(source.name);if(source!==clip)setClip(null);
   step('Checking your video…');
   try{
    const history=!(source instanceof File);
@@ -227,7 +228,7 @@ export default function SimpleCoach(){
    <button className="upload" onClick={choose}>Choose video</button><small>{mode==='online'?'Paid analysis requires confirmation':'Analyzed on this computer'} · Up to 45 seconds</small></>}
   </section>:<section className={'results'+(!url?' textOnly':'')}>
    {(url||tiles.length>0)&&<div className="swing">
-   {url&&<video ref={player} onTimeUpdate={syncSwing} onSeeked={syncSwing} key={url} controls playsInline preload="metadata" src={url} onError={()=>{setUrl('')}}/>}
+   {url&&clip&&<SketchPlayer key={url} player={player} file={clip} url={url} starts={reps?.map(r=>r.seek)??[]} sync={syncSwing} onError={()=>setUrl('')}/>}
    {tiles.length>0&&<section className="metrics" aria-label="Swing measurements">
     <h2>Swing measurements <span>Estimated from video</span></h2>
     <dl>{tiles.map(tile=><div key={tile.label}>

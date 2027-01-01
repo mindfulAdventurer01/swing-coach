@@ -1,12 +1,23 @@
 # Swing Coach v0.6.0
 
-Swing Coach opens in **ChatGPT import** mode. Select **Choose video** to match saved feedback or generate a prompt for a new review. The video stays in your browser until you choose how to share it.
+Swing Coach opens in **ChatGPT import** mode. Select **Choose video** to match saved feedback or generate a prompt for a new review. Choosing a clip in manual mode computes its fingerprint in your browser. Opening Draw uses the local server for frame timing.
 
 1. Click **Copy prompt**. Attach the original video in ChatGPT and paste the prompt with any details about your club, handedness and swing length.
 2. Save the returned JSON to [swing_directory](swing_directory/README.md) at the project root, or click **Import ChatGPT JSON** to copy it there. ChatGPT downloads need this one manual step. No API key is required.
 3. The app scans on startup and every five seconds. Allow about ten seconds for the page to update. Matching feedback opens beside the video. Other reports appear under **History**, even without a video. Select a swing to see its feedback and measurements.
 
 The folder is mounted by Compose and excluded from Git and Docker builds except for the tracked instructions in Git. Native servers can override the folder with `SWING_DIRECTORY`. Back up your reports separately. The [inbox instructions](swing_directory/README.md) cover the JSON format, corrections and deduplication.
+
+## Draw on a video
+
+Choose a video and click **Draw** beneath it. No report or pose model is required. To check head movement, pause at setup, choose **Circle**, drag from the center of your head to the edge, and press **Play**. The circle stays fixed as you move.
+
+- Use **Entire video** for a reference throughout playback. **Current frame** isolates a single position. **Current swing** appears for multi-swing reviews and uses the swing boundaries available when you draw.
+- Drag to draw a line, arrow, box, circle or freehand stroke. Tap for a horizontal or vertical guide or a text note. For parallel lines, tap both ends of the first line, then the start of the second. For an angle, tap an endpoint, the vertex, then the other endpoint. Angles describe the camera image and cannot establish true 3D rotation.
+- Choose **Select / move** to drag a shape, adjust its handles or change its color, width or visibility. Delete removes the selection. Undo also restores a cleared drawing layer. Press Escape to cancel an unfinished shape.
+- Use the frame buttons or the left and right arrow keys while the drawing area has focus. The first time Draw opens, the app sends the clip to its local FFprobe endpoint for temporary frame indexing. Until indexing succeeds, steps and single-frame visibility use an approximate 30 fps clock. No paid service is involved.
+- Zoom in and drag with **Pan**, then choose a drawing tool. Use **Full screen** inside Draw to keep the overlay visible. A browser's video-only fullscreen control can hide overlays.
+- **Done** closes the tools and leaves your guides visible. **Hide drawings** temporarily hides them. Drawings live only in the open player. Selecting a file again, opening a History entry or reloading clears them. They are never added to the video, JSON report or database.
 
 ## Other analysis modes
 

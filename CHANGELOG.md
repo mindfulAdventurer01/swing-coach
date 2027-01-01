@@ -2,6 +2,11 @@
 
 See [Validation](VALIDATION.md) for the current test results and [Roadmap](ROADMAP.md) for detailed engineering history.
 
+## Unreleased
+
+- Draw temporary guides and angles over the video, edit their appearance and limit them to a frame or swing. Closing the toolbar keeps the marks visible during playback.
+- Step through indexed frames, slow playback to 0.1×, zoom, pan and use fullscreen drawing. No changes to saved reviews.
+
 ## 0.6.0 — Simplified swing review
 
 - Default to manual ChatGPT JSON import. Watch the project’s swing_directory, reuse existing reports by video hash and show the latest findings for each swing.

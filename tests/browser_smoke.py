@@ -63,6 +63,80 @@ def check_appearance(browser, url):
     page.close()
 
 
+def check_drawing(page):
+    def button(name):
+        return page.get_by_role("button",name=name,exact=True)
+    button("Draw").click()
+    layer=page.locator(".sketchLayer")
+    layer.wait_for()
+    page.get_by_text("Indexed frames",exact=False).wait_for()
+    tool=page.get_by_label("Drawing tool")
+    scope=page.get_by_label("Drawing visibility")
+    marks=layer.locator("[data-mark]")
+    def stroke(x,y,x2,y2):
+        b=layer.bounding_box()
+        page.mouse.move(b['x']+x,b['y']+y)
+        page.mouse.down()
+        page.mouse.move(b['x']+x2,b['y']+y2,steps=5)
+        page.mouse.up()
+    stroke(50,50,150,120)
+    assert marks.count()==1
+    button("Undo").click()
+    assert marks.count()==0
+    button("Redo").click()
+    tool.select_option("select")
+    stroke(100,85,115,95)
+    assert float(marks.locator('line').last.get_attribute('x1'))>60
+    button("Red").click()
+    assert marks.first.get_attribute("stroke")=="#ff5159"
+    button("Delete").click()
+    assert marks.count()==0
+    tool.select_option("angle")
+    for x,y in [(80,40),(80,100),(180,100)]:
+        layer.click(position={"x":x,"y":y})
+    assert "90.0°" in marks.first.text_content()
+    tool.select_option("circle")
+    scope.select_option("frame")
+    stroke(160,130,195,130)
+    assert marks.count()==2
+    button("Next frame").click()
+    page.wait_for_function("document.querySelectorAll('[data-mark]').length===1")
+    button("Previous frame").click()
+    page.wait_for_function("document.querySelectorAll('[data-mark]').length===2")
+    scope.select_option("swing")
+    tool.select_option("vertical")
+    layer.click(position={"x":250,"y":80})
+    assert marks.count()==3
+    button("Hide drawings").click()
+    assert not layer.count()
+    button("Show drawings").click()
+    page.get_by_label("Playback speed").select_option("0.25")
+    assert page.locator("video").evaluate("v=>v.playbackRate")==.25
+    page.get_by_label("Playback speed").select_option("1")
+    original=layer.bounding_box()
+    zoom=page.get_by_label("Zoom",exact=True)
+    zoom.select_option("2")
+    page.wait_for_function("w=>document.querySelector('.sketchLayer').getBoundingClientRect().width>w*1.9",arg=original["width"])
+    zoom.select_option("1")
+    if button("Full screen").count():
+        button("Full screen").click()
+        page.wait_for_function("!!document.fullscreenElement")
+        assert marks.count()==3
+        button("Full screen").click()
+        page.wait_for_function("!document.fullscreenElement")
+    page.set_viewport_size({"width":390,"height":780})
+    page.wait_for_function("document.querySelector('.sketchLayer').getBoundingClientRect().width<390")
+    assert page.evaluate("document.body.scrollWidth<=innerWidth")
+    assert "90.0°" in marks.first.text_content()
+    page.set_viewport_size({"width":1280,"height":800})
+    button("Clear all").click()
+    assert not marks.count()
+    button("Undo").click()
+    button("Done").click()
+    assert marks.count()==3
+    assert page.locator("video[controls]").is_visible()
+
+
 def main():
     try:
         from playwright.sync_api import sync_playwright
@@ -136,8 +210,10 @@ uvicorn.run(main.app,host="127.0.0.1",port=PORT)
                 inbox.write_text(json.dumps(report))
                 page.get_by_text("Test swing 1",exact=True).wait_for(timeout=18000)
                 page.locator("video").wait_for()
+                check_drawing(page)
                 page.get_by_label("Practice swing").select_option("1")
                 page.get_by_text("Test swing 2",exact=True).wait_for()
+                page.wait_for_function("document.querySelectorAll('[data-mark]').length===1")
                 assert page.locator("dd").inner_text().startswith("1 s")
                 report["generated_at"]="2026-04-02T10:00:00Z"
                 swings[1]["strengths"]=["Revised review"]
@@ -147,6 +223,7 @@ uvicorn.run(main.app,host="127.0.0.1",port=PORT)
                 page.get_by_text("Revised review",exact=True).wait_for()
                 assert page.locator("video").is_visible()
                 assert len(list((tmp/"inbox").glob("*.json")))==2
+                assert page.locator("[data-mark]").count()==1
                 assert not uploads
                 mode.select_option("offline")
                 page.get_by_text("Next swing",exact=True).wait_for()
@@ -200,6 +277,11 @@ uvicorn.run(main.app,host="127.0.0.1",port=PORT)
                 menu.wait_for()
                 item=json.load(urlopen(url+"/api/library"))["items"][0]
                 assert item["videoBytes"]==0 and item["analysisBytes"]>0
+                assert page.locator("[data-mark]").count()==1
+                upload.set_input_files({"name":"copy.mp4","mimeType":"video/mp4","buffer":clip.read_bytes()})
+                page.get_by_text("copy.mp4",exact=True).wait_for()
+                page.wait_for_function("document.querySelector('video')?.readyState>=2")
+                assert not page.locator("[data-mark]").count()
                 page.reload()
                 menu.select_option(item["digest"])
                 page.get_by_text("Next swing",exact=True).wait_for()
@@ -211,6 +293,7 @@ uvicorn.run(main.app,host="127.0.0.1",port=PORT)
                 page.get_by_text("renamed.mp4",exact=True).wait_for()
                 page.get_by_text("Next swing",exact=True).wait_for()
                 assert len(uploads)==1
+                assert page.locator("[data-mark]").count()==0
                 for width in (1280,768,390,320):
                     page.set_viewport_size({"width":width,"height":800})
                     assert page.evaluate("document.body.scrollWidth<=innerWidth")

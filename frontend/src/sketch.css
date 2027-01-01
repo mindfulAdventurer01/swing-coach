@@ -1,0 +1,19 @@
+.sketch{min-width:0;outline:none}
+.sketch:fullscreen{padding:10px;background:var(--canvas);overflow:auto}
+.sketch:fullscreen video{max-height:calc(100dvh - 245px)}
+.sketchStage{overflow:auto;max-height:clamp(230px,100dvh - 320px,760px);border-radius:17px;background:#10241e}
+.sketch:fullscreen .sketchStage{max-height:calc(100dvh - 245px)}
+.sketchLayer{position:absolute;user-select:none;overflow:hidden}
+.sketchLayer.editing{touch-action:none}
+.sketchLayer.editing .hit{pointer-events:stroke}
+.sketchBar{display:flex;align-items:center;flex-wrap:wrap;gap:6px;padding:5px 0}
+.sketch>.sketchBar{margin-top:5px}
+.sketchBar button,.sketchBar select{background:white;border:1px solid var(--line);color:var(--deep);font-size:13px;min-height:36px;padding:5px 10px;width:auto;max-width:100%}
+.sketchBar button.primary{background:var(--accent);color:white}
+.sketchBar button:disabled{opacity:.48;cursor:default}
+.sketchBar button:hover:enabled{border-color:var(--accent)}
+.sketchBar input{flex:1;min-width:100px;accent-color:var(--accent)}
+.sketchBar .swatch{border:2px solid #0002;width:26px;height:26px;min-height:26px;border-radius:50%;padding:0}
+.sketchBar .swatch[aria-pressed=true]{outline:2px solid var(--deep);outline-offset:1px}
+.sketchTools{padding:6px 10px;background:white;border:1px solid var(--line);border-radius:14px}
+@media(max-width:800px){.sketchStage{max-height:42dvh}}
