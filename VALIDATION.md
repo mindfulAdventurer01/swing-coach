@@ -9,11 +9,13 @@ This is the current verification record. Update this file in place when the appl
 | Check | Result | Coverage |
 | --- | --- | --- |
 | Production build and static delivery | Passed | TypeScript, Vite, frontend assets and server status |
-| Automated tests | Passed | 226 frontend and 102 backend tests |
+| Automated tests | Passed | 226 frontend and 109 backend tests |
 | Data round trips | Passed | Numeric measurements and searchable practice history |
 | Pose and club evaluation | Passed | Synthetic fixtures exercise the scoring code. Real swing accuracy remains unknown. |
 | Chromium smoke test | Passed | Upload, playback and automatic findings using generated video and simulated pose data. Checked themes, the putting bonus, reduced motion, keyboard controls and measurement tiles at widths from 320 to 1280 pixels and after reopening history. |
 | Ask Coach | Passed with simulated replies | Browser chat, follow-up context, failed question recovery, request validation and local-only routing. Live model quality and Docker startup remain unverified. |
+| ChatGPT import | Passed with generated reports | Folder monitoring, browser file import, matching by SHA-256, revisions, multiple swings, invalid files, quota and duplicate handling |
+| Paid analysis | Simulated service only | Tested FFmpeg frame extraction, key and confirmation requirements, response parsing and cache reuse. No live API call or billing test. |
 | Local history | Passed | Real SQLite storage, no new original saved, feedback after page reload and one analysis request across a renamed reimport |
 | Docker Compose configuration | Blocked | Docker CLI unavailable on the verification host |
 

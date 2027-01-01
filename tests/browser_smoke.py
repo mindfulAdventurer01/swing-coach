@@ -4,6 +4,7 @@ Run: python tests/browser_smoke.py
 Requires Playwright, a working Chromium runtime, ffmpeg/ffprobe and compiled frontend.
 Exit 2 if a required capability is missing, nonzero on test failure.
 """
+import hashlib
 import json
 import os
 from pathlib import Path
@@ -104,7 +105,7 @@ def analyze(path,job):
 main.analyze=analyze
 uvicorn.run(main.app,host="127.0.0.1",port=PORT)
 '''
-            server=subprocess.Popen([sys.executable,"-c",stub.replace("PORT",str(port))],cwd=ROOT,env={**os.environ,"SWING_DATA_DIR":str(tmp/"data")},stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)
+            server=subprocess.Popen([sys.executable,"-c",stub.replace("PORT",str(port))],cwd=ROOT,env={**os.environ,"SWING_DATA_DIR":str(tmp/"data"),"SWING_DIRECTORY":str(tmp/"inbox"),"OPENAI_API_KEY":""},stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)
             try:
                 for _ in range(80):
                     try:
@@ -120,11 +121,34 @@ uvicorn.run(main.app,host="127.0.0.1",port=PORT)
                 page.on("request",lambda r:uploads.append(r.url) if r.method=="POST" and "/api/analyze?" in r.url else None)
                 page.goto(url)
                 assert page.get_by_role("button",name="Choose video",exact=True).is_visible()
-                assert page.get_by_role("button").count()==3
-                assert page.get_by_role("navigation").count()==0
-                assert page.locator("select").count()==0
-                upload=page.locator("input[type=file]")
+                mode=page.get_by_label("Analysis mode")
+                assert mode.input_value()=="manual"
+                assert page.get_by_label("Swing history").count()==0
+                upload=page.get_by_label("Choose swing video")
                 upload.set_input_files(str(clip))
+                digest=hashlib.sha256(clip.read_bytes()).hexdigest()
+                assert digest in page.get_by_label("ChatGPT prompt").input_value()
+                swings=[dict(start_seconds=i,strengths=[f"Test swing {i+1}"],improvements=[],uncertain=[],
+                             next_step=None,measurements=[dict(label="Time",value=i,unit="s",detail="Start")]) for i in range(2)]
+                report=dict(swings=swings,video_sha256=digest,video_name=clip.name,schema_version=1,
+                            generated_at="2026-04-01T10:00:00Z")
+                inbox=tmp/"inbox"/"report.json"
+                inbox.write_text(json.dumps(report))
+                page.get_by_text("Test swing 1",exact=True).wait_for(timeout=18000)
+                page.locator("video").wait_for()
+                page.get_by_label("Practice swing").select_option("1")
+                page.get_by_text("Test swing 2",exact=True).wait_for()
+                assert page.locator("dd").inner_text().startswith("1 s")
+                report["generated_at"]="2026-04-02T10:00:00Z"
+                swings[1]["strengths"]=["Revised review"]
+                update=tmp/"revision.json"
+                update.write_text(json.dumps(report))
+                page.get_by_label("Select ChatGPT file").set_input_files(str(update))
+                page.get_by_text("Revised review",exact=True).wait_for()
+                assert page.locator("video").is_visible()
+                assert len(list((tmp/"inbox").glob("*.json")))==2
+                assert not uploads
+                mode.select_option("offline")
                 page.get_by_text("Next swing",exact=True).wait_for()
                 assert page.get_by_text("Posture",exact=True).is_visible()
                 assert page.get_by_text("Hips",exact=True).is_visible()

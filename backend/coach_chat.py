@@ -30,7 +30,7 @@ class Turn(BaseModel):
 class Question(BaseModel):
     model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
     question: str = Field(min_length=1, max_length=800)
-    review: str = Field(min_length=1, max_length=2400)
+    review: str = Field(min_length=1, max_length=8000)
     history: list[Turn] = Field(default_factory=list, max_length=3)
 
 

@@ -31,3 +31,7 @@ data/
 *.sqlite3-*
 *.db
 *.db-*
+
+# Private ChatGPT exports
+/swing_directory/*
+!/swing_directory/README.md

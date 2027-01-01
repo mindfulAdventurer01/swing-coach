@@ -4,7 +4,8 @@ See [Validation](VALIDATION.md) for the current test results and [Roadmap](ROADM
 
 ## 0.6.0 — Simplified swing review
 
-- Choose one video to start analysis immediately and see a short list of observations next to playback.
+- Default to manual ChatGPT JSON import. Watch the project’s swing_directory, reuse existing reports by video hash and show the latest findings for each swing.
+- Keep automatic offline analysis and offer separately configured paid analysis of sampled frames with explicit confirmation.
 - Follow practice swings with one visible wrist and switch between repetitions during playback or from History.
 - Show available timing, head shift and torso tilt measurements below the video and in saved reviews.
 - Show separate posture and hip feedback for each swing, with projected hip shift and a filming tip when the comparison is unreliable.

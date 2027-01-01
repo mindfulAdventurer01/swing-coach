@@ -29,3 +29,5 @@ verification_report.json
 benchmark.json
 tests/fixtures/pose_benchmark_report.json
 tests/fixtures/club_benchmark_report.json
+
+swing_directory/

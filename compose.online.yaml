@@ -1,0 +1,4 @@
+services:
+  swing-coach:
+    environment:
+      OPENAI_API_KEY: ${OPENAI_API_KEY:?Set OPENAI_API_KEY before enabling paid analysis}

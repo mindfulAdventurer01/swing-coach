@@ -1,12 +1,28 @@
 # Swing Coach v0.6.0
 
-Choose or drop a video of a swing or a series of practice swings. Swing Coach analyzes it locally, saves the observations automatically and shows a short list beside the player. No setup questions or separate analysis button.
+Swing Coach opens in **ChatGPT import** mode. Select **Choose video** to match saved feedback or generate a prompt for a new review. The video stays in your browser until you choose how to share it.
+
+1. Click **Copy prompt**. Attach the original video in ChatGPT and paste the prompt with any details about your club, handedness and swing length.
+2. Save the returned JSON to [swing_directory](swing_directory/README.md) at the project root, or click **Import ChatGPT JSON** to copy it there. ChatGPT downloads need this one manual step. No API key is required.
+3. The app scans on startup and every five seconds. Allow about ten seconds for the page to update. Matching feedback opens beside the video. Other reports appear under **History**, even without a video. Select a swing to see its feedback and measurements.
+
+The folder is mounted by Compose and excluded from Git and Docker builds except for the tracked instructions in Git. Native servers can override the folder with `SWING_DIRECTORY`. Back up your reports separately. The [inbox instructions](swing_directory/README.md) cover the JSON format, corrections and deduplication.
+
+## Other analysis modes
+
+**Offline** runs pose analysis automatically when you choose a video. It needs the pose model. Results are stored separately from imported reports.
+
+**OpenAI API · paid** requires a server-side `OPENAI_API_KEY` and an explicit **Send frames** click for each new clip. Set the key in the server environment outside the repo. With Docker, add `-f compose.online.yaml` after your other Compose files before `up`. Keep the server on loopback. Anyone with local API access could initiate a charge. The default Compose configuration excludes the key.
+
+The paid option sends timestamped stills to GPT-5.4 mini at roughly four frames per second, omitting audio and the filename. It may miss fast motion or entire swings. A cached result for the same bytes is reused. An unsuccessful response can still incur charges. The app never automatically switches to paid analysis.
 
 Use a steady, upright recording with one golfer. Pause briefly at setup and keep your hands, shoulders and hips visible through the finish. An H.264 MP4 is a good choice. The limits are 45 seconds and 150 MiB.
 
 ## Windows with Docker Desktop
 
-Start Docker Desktop in Linux container mode. From the repository root in PowerShell, run the following to install the pose packages and download the MediaPipe model during the build.
+Start Docker Desktop in Linux container mode. For manual import alone, run `docker compose up -d --build` from the repository root in PowerShell and open [Swing Coach](http://127.0.0.1:8000). Manual reports work without a pose model.
+
+To include offline pose detection, use the following commands to download the MediaPipe model during the build and check the runtime.
 
 ```powershell
 docker compose -f compose.yaml -f compose.pose.yaml up -d --build
@@ -58,17 +74,17 @@ Install [Ollama](https://ollama.com/download/windows) on the same computer as th
 
 Use the three color dots in the header to switch palettes. Your browser remembers the choice. For a little surprise, try a putt on the welcome screen.
 
-## Reviewing practice swings
+## Reviewing offline practice swings
 
 When the app detects multiple repetitions, a single selector appears beside the feedback. Choose a swing to jump to it, or scrub the video to update the measurements. History can also show each repetition without the original video.
 
 If one wrist is hidden, the app can follow the other. It looks for hands rising from near hip height to shoulder level and returning. The tiles show elapsed video time for that motion, time with hands high and projected torso tilt while the hands are high. These are approximate windows. A follow-through can resemble a rehearsal, and short swings that stay below shoulder height can be missed. The app does not infer ball contact from these movements.
 
-## Reading the measurements
+## Reading offline measurements
 
 For a single swing with reliable setup and return estimates, the first two tiles measure elapsed video time from setup to the top and from the top until the hands return near setup height. Slow-motion exports can stretch those times. Head shift measures the change in nose position from setup to the top as a percentage of your torso length at setup. Torso tilt shows the angle from vertical at setup and again when the hands return. The app skips values it cannot estimate.
 
-## What the bullets mean
+## What the offline bullets mean
 
 **Posture** compares torso tilt from vertical. **Hips** compares the midpoint of your hips in the image. The hip shift tile expresses the distance between positions as a percentage of the starting torso length. Keep the camera still.
 
@@ -82,7 +98,7 @@ An unclear recording gets a short filming tip. The app does not assign a score o
 
 **History** appears after the first saved result. It reopens the notes without requiring the video. Choose the original file to watch it again. Identical bytes reuse compatible observations, even under another filename. Changing the recording, engine or model can require a new analysis.
 
-The local server stores a filename, file fingerprint, pose samples, timing, quality and model information in `library.sqlite3`. The app generates the bullets from that entry. New imports do not retain the original video. Keep your source files. Existing saved originals and archive records are preserved.
+Imported and online reviews are stored as structured reports in the same SQLite database. For offline analysis, the local server stores a filename, file fingerprint, pose samples, timing, quality and model information in `library.sqlite3`. The app generates the bullets from that entry. New imports do not retain the original video. Keep your source files. Existing saved originals and archive records are preserved.
 
 The unencrypted library lives in the Docker volume `swing-data` or the native data folder (normally `%LOCALAPPDATA%\SwingCoach` on Windows). Stop the app before backing up the whole volume or folder. The library has a 5 GiB limit. If a save fails, the app warns you. Use trusted files and keep the server on loopback. It has no account login.
 
