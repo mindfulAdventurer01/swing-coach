@@ -9,3 +9,23 @@ models/*.task
 windows-build
 windows-dist
 SwingCoach.spec
+
+# Local data and verification outputs
+.env
+.env.local
+data/
+venv/
+**/.pytest_cache/
+**/*.sqlite3
+**/*.sqlite3-*
+**/*.db
+**/*.db-*
+**/*.mp4
+**/*.mov
+**/*.avi
+**/*.webm
+**/*.m4v
+verification_report.json
+benchmark.json
+tests/fixtures/pose_benchmark_report.json
+tests/fixtures/club_benchmark_report.json

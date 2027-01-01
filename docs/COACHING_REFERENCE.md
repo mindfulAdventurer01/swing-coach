@@ -1,8 +1,8 @@
-# Coaching reference — v0.4
+# Coaching reference
 
 ## How the application distinguishes evidence from a target
 
-An observed image-space angle or displacement is not inherently good or bad. The prototype measures projected landmarks and grades a confirmed checkpoint only against user-selected targets when flags are explicitly enabled. Starter thresholds are illustrative. No professionally validated numerical ideal is bundled, and no actual golf videos are included. A target can be saved for a specific club, shot, camera, handedness and position. A shorter shot need not reach all ten positions.
+An observed image-space angle or displacement is not inherently good or bad. The app measures projected landmarks and grades them against enabled practice targets. Suggested positions can provide a labeled preview. Saved reviews use confirmed positions. Starter thresholds are illustrative. No professionally validated numerical ideal is bundled, and no actual golf videos are included. A target can be saved for a specific club, shot, camera, handedness and position. A shorter shot need not reach all ten positions.
 
 The P1–P10 sequence is an organizational framework: address, shaft-parallel backswing, lead-arm-parallel backswing, top, lead-arm-parallel downswing, shaft-parallel downswing, impact, shaft-parallel through swing, lead-arm-parallel through swing, finish. Candidate crossings are projected cues, not automatic confirmation of the actual event. A single camera cannot reliably establish anatomical hip turn, shoulder turn, wrist hinge or shaft plane. The forearm-to-shaft angle is a projection; body and club occlusion can compromise measurement. Timing is based on clip timestamps, not calibrated capture time. A stationary pause at address can inflate the backswing interval.
 
