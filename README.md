@@ -1,6 +1,6 @@
 # Swing Coach v0.6.0
 
-Choose or drop a video of one full swing. Swing Coach analyzes it locally, saves the observations automatically and shows a short list beside the player. No setup questions or separate analysis button.
+Choose or drop a video of a swing or a series of practice swings. Swing Coach analyzes it locally, saves the observations automatically and shows a short list beside the player. No setup questions or separate analysis button.
 
 Use a steady, upright recording with one golfer. Pause briefly at setup and keep your hands, shoulders and hips visible through the finish. An H.264 MP4 is a good choice. The limits are 45 seconds and 150 MiB.
 
@@ -33,9 +33,15 @@ cd ..
 
 Use `launch-windows.bat` for subsequent starts. Rebuild the frontend after pulling changes. These are source instructions. Windows packaging is still experimental.
 
+## Reviewing practice swings
+
+When the app detects multiple repetitions, a single selector appears beside the feedback. Choose a swing to jump to it, or scrub the video to update the measurements. History can also show each repetition without the original video.
+
+If one wrist is hidden, the app can follow the other. It looks for hands rising from near hip height to shoulder level and returning. The tiles show elapsed video time for that motion, time with hands high and projected torso tilt while the hands are high. These are approximate windows. A follow-through can resemble a rehearsal, and short swings that stay below shoulder height can be missed. The app does not infer ball contact from these movements.
+
 ## Reading the measurements
 
-Tiles beneath the video show the available estimates. The first two measure elapsed video time from setup to the top and from the top until the hands return near setup height. Slow-motion exports can stretch those times. Head shift measures the change in nose position from setup to the top as a percentage of your torso length at setup. Torso tilt shows the angle from vertical at setup and again when the hands return. The app skips values it cannot estimate.
+For a single swing with reliable setup and return estimates, the first two tiles measure elapsed video time from setup to the top and from the top until the hands return near setup height. Slow-motion exports can stretch those times. Head shift measures the change in nose position from setup to the top as a percentage of your torso length at setup. Torso tilt shows the angle from vertical at setup and again when the hands return. The app skips values it cannot estimate.
 
 ## What the bullets mean
 

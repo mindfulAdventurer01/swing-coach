@@ -57,3 +57,38 @@ test('missing head tracking omits just that tile and true zero values remain vis
  for(const f of data.frames)delete f.pose.nose;
  assert.deepEqual(swingReview(data).tiles.map(t=>t.label),['Setup to top','Top to return','Torso tilt']);
 });
+
+function practice(count=1){
+ const data=swing();
+ data.frames=Array.from({length:count},(_,i)=>[...data.frames.slice(0,36),data.frames[35]].map((frame,j)=>{
+  const pose={...frame.pose};
+  delete pose.left_wrist;
+  return {t:(37*i+j)/30,pose};
+ })).flat();
+ return data;
+}
+test('one visible wrist supports rehearsals without inventing impact or address',()=>{
+ const result=swingReview(practice());
+ assert.equal(result.reps.length,1);
+ assert.deepEqual(result.tiles.map(t=>t.label),['Hands high','Hand motion','Torso tilt']);
+ assert.equal(result.points[0].kind,'observed');
+});
+test('several rehearsals retain independent timings, including a pause',()=>{
+ const data=practice(6);
+ const k=37*3+24;
+ data.frames.splice(k,0,...Array(20).fill(data.frames[k]));
+ data.frames=data.frames.map((f,i)=>({...f,t:i/30}));
+ const {reps}=swingReview(data);
+ assert.equal(reps.length,6);
+ assert.ok(parseFloat(reps[3].tiles[0].value)>parseFloat(reps[0].tiles[0].value)+.5);
+ assert.match(reps[0].points[1].text,/swing 4/);
+ assert.ok(reps.every((r,i)=>!i||r.seek>reps[i-1].seek));
+});
+test('do not join a tracking gap, missing return, low confidence or multiple people',()=>{
+ const data=practice();
+ assert.equal(swingReview({...data,frames:data.frames.slice(0,27)}).reps,undefined);
+ assert.equal(swingReview({...data,quality:{multi_pose_frames:1}}).reps,undefined);
+ assert.equal(swingReview({...data,frames:data.frames.filter((_,i)=>i<19||i>27)}).reps,undefined);
+ for(const frame of data.frames)frame.pose.right_wrist.confidence=.3;
+ assert.equal(swingReview(data).reps,undefined);
+});

@@ -9,14 +9,14 @@ This is the current verification record. Update this file in place when the appl
 | Check | Result | Coverage |
 | --- | --- | --- |
 | Production build and static delivery | Passed | TypeScript, Vite, frontend assets and server status |
-| Automated tests | Passed | 219 frontend and 97 backend tests |
+| Automated tests | Passed | 222 frontend and 97 backend tests |
 | Data round trips | Passed | Numeric measurements and searchable practice history |
 | Pose and club evaluation | Passed | Synthetic fixtures exercise the scoring code. Real swing accuracy remains unknown. |
 | Chromium smoke test | Passed | Upload, playback and automatic findings using generated video and simulated pose data. Checked measurement tiles at widths from 320 to 1280 pixels and after reopening history. |
 | Local history | Passed | Real SQLite storage, no new original saved, feedback after page reload and one analysis request across a renamed reimport |
 | Docker Compose configuration | Blocked | Docker CLI unavailable on the verification host |
 
-The v0.5.21 Linux runtime check ran MediaPipe on a generated empty scene. It decoded 15 frames and reported no golfer. That check covered installation only. Real pose inference was not repeated in the current suite.
+The v0.5.21 Linux runtime check ran MediaPipe on a generated empty scene. It decoded 15 frames and reported no golfer. That check covered installation only. The automated browser suite still uses simulated inference. A separate manual check replayed previously extracted MediaPipe observations with a real practice clip. The repetition count matched visual inspection, including a longer hold. This single example does not establish general detection accuracy.
 
 ## Reproduce
 

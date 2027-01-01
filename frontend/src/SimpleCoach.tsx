@@ -6,7 +6,7 @@ import './simple.css';
 
 type Entry={digest:string;name:string;updated:number;current:boolean;analysisBytes:number;videoBytes:number;mime:string|null};
 type Run={controller:AbortController;job?:string};
-const labels={keep:'Keep doing',review:'Watch for',focus:'Next swing',note:'Try this'};
+const labels={observed:'Movement',keep:'Keep doing',review:'Watch for',focus:'Next swing',note:'Try this'};
 const library='/api/library';
 const retry='Couldn’t reach Swing Coach. Check that the local app is running and try again.';
 
@@ -15,7 +15,24 @@ export default function SimpleCoach(){
  const [entries,setEntries]=useState<Entry[]>([]);
  const [clip,setClip]=useState<File|null>(null),[url,setUrl]=useState('');
  const [name,setName]=useState(''),[status,setStatus]=useState(''),[error,setError]=useState('');
- const [{points,tiles},setReview]=useState<SwingReview>({points:[],tiles:[]}),[saved,setSaved]=useState(false);
+ const [review,setReview]=useState<SwingReview>({points:[],tiles:[]}),[saved,setSaved]=useState(false);
+ const player=useRef<HTMLVideoElement>(null);
+ const [index,setIndex]=useState(0);
+ const reps=review.reps;
+ const {points,tiles}=reps?.[index]??review;
+ const selectSwing=(i:number)=>{
+  if(!reps?.[i])return;
+  setIndex(i);
+  if(player.current)player.current.currentTime=reps[i].seek;
+ };
+ const syncSwing=()=>{
+  if(!player.current||!reps?.length)return;
+  const time=player.current.currentTime;
+  let next=0;
+  while(next+1<reps.length&&reps[next+1].seek<=time+.005)next++;
+  setIndex(next);
+ };
+ useEffect(syncSwing,[reps]);
  const [drag,setDrag]=useState(false);
  const refresh=async()=>{
   try{
@@ -42,7 +59,7 @@ export default function SimpleCoach(){
   const current=()=>active.current===run;
   const signal=run.controller.signal;
   const step=(text:string)=>{if(current())setStatus(text)};
-  setReview({points:[],tiles:[]});setError('');setSaved(false);setName(source.name);setClip(null);setUrl('');
+  setIndex(0);setReview({points:[],tiles:[]});setError('');setSaved(false);setName(source.name);setClip(null);setUrl('');
   step('Checking your video…');
   try{
    const history=!(source instanceof File);
@@ -73,7 +90,7 @@ export default function SimpleCoach(){
     if(!response.ok){
      if(response.status===503)throw Error('Swing analysis isn’t installed. Start the app with the pose model and try again.');
      if(response.status===429)throw Error('The previous swing is still finishing. Try again in a moment.');
-     throw Error('I couldn’t read this swing. Try an upright MP4 of one swing, up to 45 seconds long.');
+     throw Error('I couldn’t read this swing. Try an upright MP4, up to 45 seconds long.');
     }
     result=await response.json() as Observations;
    }
@@ -101,11 +118,11 @@ export default function SimpleCoach(){
   <input hidden ref={input} type="file" accept="video/*" aria-label="Choose swing video" onChange={e=>{const file=e.target.files?.[0];e.target.value='';if(file)void open(file)}}/>
   {!name?<section className={'welcome'+(drag?' drag':'')}>
    <svg viewBox="0 0 260 108" aria-hidden="true"><ellipse cx="128" cy="84" rx="118" ry="20" fill="#d8e9da"/><path d="M12 85Q51 55 118 74T245 79Q199 103 139 91T12 85" fill="#9fceb0"/><ellipse cx="161" cy="82" rx="13" ry="3" fill="#184738"/><path d="M161 82V12" stroke="#174b38" strokeWidth="3"/><path d="M163 12q12-6 25 0t26 0v23q-12 6-26 0t-25 0" fill="#df7747"/><circle cx="84" cy="72" r="9" fill="white" stroke="#8fbaa4"/></svg>
-   <h1>Review your swing</h1><p>Drop in a video of one swing for a few coaching tips.</p>
+   <h1>Review your swing</h1><p>Drop in a video of your practice swings for a few coaching tips.</p>
    <button onClick={choose}>Choose video</button><small>Analyzed on this computer · Up to 45 seconds</small>
   </section>:<section className={'results'+(!url?' textOnly':'')}>
    {(url||tiles.length>0)&&<div className="swing">
-   {url&&<video key={url} controls playsInline preload="metadata" src={url} onError={()=>{setUrl('')}}/>}
+   {url&&<video ref={player} onTimeUpdate={syncSwing} onSeeked={syncSwing} key={url} controls playsInline preload="metadata" src={url} onError={()=>{setUrl('')}}/>}
    {tiles.length>0&&<section className="metrics" aria-label="Swing measurements">
     <h2>Swing measurements <span>Estimated from video</span></h2>
     <dl>{tiles.map(tile=><div key={tile.label}>
@@ -114,6 +131,9 @@ export default function SimpleCoach(){
    </section>}
    </div>}
    <article aria-live="polite"><h1>{status||'Swing feedback'}</h1><p className="filename">{name}</p>
+    {reps&&reps.length>1&&<select className="reps" aria-label="Practice swing" value={index} onChange={e=>selectSwing(Number(e.target.value))}>
+     {reps.map((rep,i)=><option key={i} value={i}>Swing {i+1} of {reps.length} · {rep.seek.toFixed(1)} s</option>)}
+    </select>}
     {status&&<progress aria-label="Analyzing swing"/>}
     {points.length>0&&<><ul>{points.map(p=><li key={p.text} className={p.kind}><strong>{labels[p.kind]}</strong>{p.text}</li>)}</ul>
      <small>{saved?'Saved locally · ':''}Estimates from this camera view</small></>}

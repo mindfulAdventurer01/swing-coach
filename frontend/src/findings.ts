@@ -1,13 +1,14 @@
 import {distance,midpoint,verticalAngle,type Frame,type Pose} from './coaching.js';
 import {proposeCheckpoints} from './checkpoints.js';
 import {auditPoseTimeline,metaFromResponse,phaseInput} from './poseEvidence.js';
+import {practiceReview,practiceSwings} from './practiceSwings.js';
 import {validateFrames} from './session.js';
 
-export type Finding={kind:'keep'|'review'|'focus'|'note';text:string};
+export type Finding={kind:'keep'|'review'|'focus'|'note'|'observed';text:string};
 export type Observations={frames:Frame[];width:number;height:number;timebase:string;rotation_metadata?:unknown;
  quality?:{multi_pose_frames?:number;identity_uncertain?:boolean};cached?:boolean;cache_error?:string};
 export type Tile={label:string;value:string;detail:string};
-export type SwingReview={points:Finding[];tiles:Tile[]};
+export type SwingReview={points:Finding[];tiles:Tile[];reps?:ReturnType<typeof practiceReview>};
 const note=(text:string,tiles:Tile[]=[]):SwingReview=>({points:[{kind:'note',text}],tiles});
 
 // Compare the golfer with their own setup in the image. These provisional
@@ -25,7 +26,12 @@ export function swingReview(data:Observations,aspect?:number,duration=45):SwingR
  const {candidates}=proposeCheckpoints(frames,{},ratio,'Full swing');
  const sample=(phase:string)=>frames.find(f=>f.t===candidates.find(c=>c.phase===phase)?.t);
  const start=sample('Address'),top=sample('Top'),back=sample('Impact');
- if(!start||!top||!back)return note('I couldn’t follow a complete swing. Include a brief pause at setup and keep your hands, shoulders and hips in view through the finish.');
+ const swings=practiceSwings(frames);
+ if(swings.length>1||!start||!top||!back){
+  if(!swings.length)return note('I couldn’t follow the hands up and back down. Keep at least one wrist, both shoulders and hips in view.');
+  const reps=practiceReview(frames,swings,ratio);
+  return {...reps[0],reps};
+ }
  // Use video timestamps. The return is estimated from wrist height, not ball contact.
  const tiles:Tile[]=[
   {label:'Setup to top',value:(top.t-start.t).toFixed(2)+' s',detail:'Video time'},

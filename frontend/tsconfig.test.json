@@ -10,7 +10,7 @@
     "skipLibCheck": true
   },
   "include": [
-    "src/coaching.ts","src/findings.ts",
+    "src/coaching.ts","src/findings.ts","src/practiceSwings.ts",
     "src/checkpoints.ts","src/CheckpointBenchmark.tsx","src/BenchmarkSet.tsx",
     "src/review.ts",
     "src/feedbackTimeline.ts",
